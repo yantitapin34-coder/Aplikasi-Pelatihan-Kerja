@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title') - SIAP KERJA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/tema.css') }}">
+    @stack('styles')
+</head>
+<body class="bg-gray-100">
+    <!-- Navbar -->
+    <nav class="nav-cahaya text-white p-4 shadow-lg no-print">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
+                   class="flex items-center gap-3">
+                    <i class="fas fa-graduation-cap text-2xl"></i>
+                    <span class="leading-tight">
+                        <span class="block text-2xl font-bold tracking-wide">SIAP KERJA</span>
+                        <span class="block text-[11px] text-blue-100">Sistem Informasi Alur Pelatihan Kerja</span>
+                    </span>
+                </a>
+                <span class="text-sm bg-blue-500 px-3 py-1 rounded-full">
+                    {{ auth()->user()->role_label }}
+                </span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-sm">{{ auth()->user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}" class="inline">
+                    @csrf
+                    <button type="submit"
+                            class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm transition">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-lg p-4 no-print shrink-0">
+            <nav class="space-y-1">
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+
+                    @php
+                        // Tahap alur ditampilkan langsung di sidebar supaya petugas tidak perlu
+                        // membuka-buka tab untuk tahu harus ke mana; semuanya halaman /admin/alur.
+                        $tahapAlur = [
+                            ['label' => 'Mendaftar', 'ikon' => 'fa-user-plus', 'tab' => 'mendaftar', 'sunting' => 'admin.pendaftaran.*'],
+                            ['label' => 'Lulus Tes', 'ikon' => 'fa-clipboard-check', 'tab' => 'tes', 'sunting' => 'admin.kelulusan.*'],
+                            ['label' => 'Ikut Pelatihan', 'ikon' => 'fa-users', 'tab' => 'pelatihan', 'sunting' => 'admin.peserta-pelatihan.*'],
+                            ['label' => 'Alumni', 'ikon' => 'fa-user-graduate', 'tab' => 'alumni', 'sunting' => 'admin.alumni.*'],
+                            ['label' => 'Ditempatkan Kerja', 'ikon' => 'fa-briefcase', 'tab' => 'kerja', 'sunting' => 'admin.penempatan.*'],
+                        ];
+                        $tabAktif = request()->routeIs('admin.alur.index') ? (request()->input('tab') ?: 'mendaftar') : null;
+                    @endphp
+
+                    <p class="px-4 pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase">Alur Peserta</p>
+
+                    @foreach($tahapAlur as $t)
+                        <a href="{{ route('admin.alur.index', ['tab' => $t['tab']]) }}"
+                           class="block pl-7 pr-3 py-1.5 rounded-lg sidebar-menu text-sm {{ $tabAktif === $t['tab'] || request()->routeIs($t['sunting']) ? 'active' : '' }}">
+                            <i class="fas {{ $t['ikon'] }} w-5 text-center"></i> {{ $t['label'] }}
+                        </a>
+                    @endforeach
+
+                    <a href="{{ route('admin.pelatihan.index') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.pelatihan.*') ? 'active' : '' }}">
+                        <i class="fas fa-chalkboard-teacher"></i> Data Pelatihan
+                    </a>
+
+                    <a href="{{ route('admin.laporan.index') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
+                        <i class="fas fa-file-lines"></i> Laporan
+                    </a>
+
+                    <p class="px-4 pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase">Pengaturan data</p>
+
+                    <a href="{{ route('admin.peserta.index') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.peserta.index') ? 'active' : '' }}">
+                        <i class="fas fa-address-book"></i> Data Peserta
+                    </a>
+
+                    <a href="{{ route('profil.index') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('profil.*') ? 'active' : '' }}">
+                        <i class="fas fa-user"></i> Profil Saya
+                    </a>
+                @else
+                    <a href="{{ route('dashboard') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+
+                    <a href="{{ route('peserta.pendaftaran.index') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('peserta.pendaftaran.index') ? 'active' : '' }}">
+                        <i class="fas fa-file-alt"></i> Pendaftaran Saya
+                    </a>
+
+                    <a href="{{ route('peserta.pendaftaran.formulir') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('peserta.pendaftaran.formulir') ? 'active' : '' }}">
+                        <i class="fas fa-plus"></i> Daftar Pelatihan Baru
+                    </a>
+
+                    <a href="{{ route('profil.index') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('profil.*') ? 'active' : '' }}">
+                        <i class="fas fa-user"></i> Data Diri
+                    </a>
+                @endif
+            </nav>
+        </aside>
+
+        <!-- Konten -->
+        <main class="flex-1 p-6 overflow-x-auto">
+            @include('partials.flash')
+            @yield('content')
+        </main>
+    </div>
+
+    <script>
+        document.querySelectorAll('main .card').forEach(function (kartu, indeks) {
+            kartu.style.setProperty('--urutan', indeks);
+        });
+    </script>
+
+    @stack('scripts')
+</body>
+</html>

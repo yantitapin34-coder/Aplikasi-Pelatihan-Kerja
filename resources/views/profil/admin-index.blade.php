@@ -1,0 +1,103 @@
+@extends('layouts.app')
+
+@section('title', 'Data Peserta')
+
+@section('content')
+<div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">
+            <i class="fas fa-address-book text-blue-500"></i> Data Peserta
+        </h1>
+        <p class="text-sm text-gray-500">Biodata warga yang pernah mendaftar, dipakai ulang di setiap tahap alur.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <form method="GET" action="{{ route('admin.peserta.index') }}" class="flex flex-wrap items-end gap-3">
+        <div class="flex-1 min-w-[220px]">
+            <label class="form-label">Cari peserta</label>
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Nama / NIK / email">
+        </div>
+        <div class="w-44">
+            <label class="form-label">Jenis Kelamin</label>
+            <select name="jenis_kelamin" class="form-control">
+                <option value="">Semua</option>
+                <option value="L" @selected(request('jenis_kelamin') === 'L')>Laki-laki</option>
+                <option value="P" @selected(request('jenis_kelamin') === 'P')>Perempuan</option>
+            </select>
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm"><i class="fas fa-search"></i> Cari</button>
+            <a href="{{ route('admin.peserta.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">No</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">NIK</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Desa</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kecamatan</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jenis Pelatihan</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                @forelse($pesertas as $p)
+                    @php
+                        $jenisPelatihan = $p->pendaftarans->unique('pelatihan_id')
+                            ->map(fn ($d) => $d->pelatihan?->nama_pelatihan)->filter()->values()->implode(' · ');
+                        $statusPeserta = $p->alumnis->first()?->status_alumni
+                            ?? $p->pendaftarans->sortByDesc('id')->first()?->status
+                            ?? 'Belum Mendaftar';
+                    @endphp
+                    <tr class="table-row">
+                        <td class="px-6 py-4 text-center text-sm text-gray-500">{{ $pesertas->firstItem() + $loop->index }}</td>
+                        <td class="px-6 py-4 font-medium text-gray-800">{{ $p->nama_lengkap }}</td>
+                        <td class="px-6 py-4 font-mono text-sm text-gray-600">{{ $p->nik }}</td>
+                        <td class="px-6 py-4 text-gray-600 text-sm">{{ $p->kelurahan ?: '-' }}</td>
+                        <td class="px-6 py-4 text-gray-600 text-sm">{{ $p->kecamatan ?: '-' }}</td>
+                        <td class="px-6 py-4 text-gray-600 text-sm">{{ $jenisPelatihan ?: '-' }}</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="badge-status {{ $p->alumnis->first()?->status_badge ?? 'bg-gray-100 text-gray-600' }}">{{ $statusPeserta }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center justify-center gap-2 flex-wrap">
+                                <form action="{{ route('admin.peserta.destroy', $p->id) }}" method="POST" class="inline-block">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-red-500 hover:text-red-700 font-medium text-sm btn-action inline-flex items-center gap-1"
+                                            onclick="return confirm('Hapus peserta {{ $p->nama_lengkap }} beserta akun loginnya? Semua riwayat ikut terhapus.')">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="8" class="px-6 py-12 text-center text-gray-500">
+                            <i class="fas fa-folder-open text-4xl text-gray-300 mb-2 block"></i>
+                            <p>Belum ada peserta terdaftar.</p>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-4">{{ $pesertas->links() }}</div>
+
+<div class="mt-4 text-sm text-gray-400 text-center">
+    <i class="fas fa-info-circle"></i>
+    Menghapus peserta akan ikut menghapus akun login, pendaftaran, hasil tes, hingga alumni yang bersangkutan.
+    Data dengan riwayat penempatan kerja tidak dapat dihapus.
+</div>
+@endsection
