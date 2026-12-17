@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
-    'nomor_pendaftaran', 'peserta_id', 'pelatihan_id', 'tanggal_daftar',
+    'nomor_pendaftaran', 'peserta_id', 'pelatihan_id', 'petugas_id', 'tanggal_daftar',
     'status', 'catatan',
 ])]
 class Pendaftaran extends Model
@@ -39,6 +39,11 @@ class Pendaftaran extends Model
     public function peserta(): BelongsTo
     {
         return $this->belongsTo(Peserta::class);
+    }
+
+    public function petugas(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'petugas_id');
     }
 
     public function pelatihan(): BelongsTo

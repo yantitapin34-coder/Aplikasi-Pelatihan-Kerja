@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 class PendaftaranController extends Controller
 {
-    /* ---------------- ADMIN ---------------- */
+    /* ---------------- PEMERIKSAAN BERKAS (petugas & admin) ---------------- */
 
     public function edit(Pendaftaran $pendaftaran)
     {
@@ -49,7 +49,7 @@ class PendaftaranController extends Controller
         $validated['catatan'] = $validated['catatan'] ?? null;
         $pendaftaran->update($validated);
 
-        return redirect()->route('admin.alur.index', ['tab' => 'mendaftar'])
+        return redirect()->route('alur.index', ['tab' => 'mendaftar'])
             ->with('success', 'Pendaftaran '.$pendaftaran->nomor_pendaftaran.' berhasil diverifikasi.');
     }
 
@@ -62,43 +62,22 @@ class PendaftaranController extends Controller
         $this->hapusSemuaBerkas($pendaftaran);
         $pendaftaran->delete();
 
-        return redirect()->route('admin.alur.index', ['tab' => 'mendaftar'])
+        return redirect()->route('alur.index', ['tab' => 'mendaftar'])
             ->with('success', 'Data pendaftaran beserta berkasnya berhasil dihapus.');
     }
 
-    public function showBerkasAdmin(Request $request, Pendaftaran $pendaftaran, PendaftaranBerkas $berkas)
+    public function showBerkas(Request $request, Pendaftaran $pendaftaran, PendaftaranBerkas $berkas)
     {
         abort_unless($berkas->pendaftaran_id === $pendaftaran->id, 404);
 
         return $this->sajikanBerkas($request, $berkas);
     }
 
-    /* ---------------- PESERTA ---------------- */
+    /* ---------------- PENDAFTARAN BARU (diinput petugas) ---------------- */
 
-    public function indexPeserta(Request $request)
+    public function create(Request $request)
     {
-        $peserta = Auth::user()->peserta;
-
-        $pendaftarans = Pendaftaran::with(['pelatihan', 'hasilTest.pesertaPelatihan.alumni', 'berkas'])
-            ->where('peserta_id', $peserta?->id ?? 0)
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
-            ->orderByDesc('id')
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('pendaftaran.peserta-index', compact('peserta', 'pendaftarans'));
-    }
-
-    public function formulirPeserta(Request $request)
-    {
-        $peserta = Auth::user()->peserta;
-
-        $sudahDaftar = Pendaftaran::where('peserta_id', $peserta?->id ?? 0)
-            ->pluck('pelatihan_id')
-            ->all();
-
         $pelatihans = Pelatihan::where('status', '!=', 'Selesai')
-            ->whereNotIn('id', $sudahDaftar)
             ->orderBy('tanggal_mulai')
             ->get()
             ->filter(fn ($pelatihan) => $pelatihan->sisa_quota > 0)
@@ -106,20 +85,19 @@ class PendaftaranController extends Controller
 
         $selected = old('pelatihan_id', $request->integer('pelatihan_id') ?: $pelatihans->first()?->id);
 
-        return view('pendaftaran.peserta-formulir', compact('peserta', 'pelatihans', 'selected'));
+        return view('pendaftaran.create', compact('pelatihans', 'selected'));
     }
 
-    public function kirimFormulir(Request $request)
+    public function store(Request $request)
     {
-        $user = Auth::user();
-        $peserta = $user->peserta;
+        // Peserta yang sama (NIK sama) dipakai ulang, bukan dibuat dobel.
+        $peserta = Peserta::where('nik', $request->input('nik'))->first();
 
         $aturanDiri = Peserta::aturanDiri($peserta?->id);
 
-        // Berkas yang wajib bergantung kejuruan, jadi pelatihan dipilih lebih dahulu.
         $dataDiri = $request->validate(
             array_merge($aturanDiri, ['pelatihan_id' => 'required|exists:pelatihans,id']),
-            array_merge(Peserta::pesanDiri(), ['pelatihan_id.required' => 'Silakan pilih pelatihan yang diminati.'])
+            array_merge(Peserta::pesanDiri(), ['pelatihan_id.required' => 'Silakan pilih program pelatihan.'])
         );
 
         $pelatihan = Pelatihan::find($dataDiri['pelatihan_id']);
@@ -131,11 +109,11 @@ class PendaftaranController extends Controller
 
         if ($pelatihan->status === 'Selesai' || $pelatihan->sisa_quota <= 0) {
             return back()->withInput()
-                ->with('error', 'Pelatihan '.$pelatihan->nama_pelatihan.' sudah tidak menerima pendaftaran.');
+                ->with('error', 'Pelatihan '.$pelatihan->nama_pelatihan.' sudah tidak menerima pendaftaran (kuota penuh atau selesai).');
         }
 
         if ($peserta && Pendaftaran::where('peserta_id', $peserta->id)->where('pelatihan_id', $pelatihan->id)->exists()) {
-            return back()->withInput()->with('error', 'Anda sudah mendaftar pada pelatihan tersebut.');
+            return back()->withInput()->with('error', 'Peserta dengan NIK tersebut sudah terdaftar pada pelatihan ini.');
         }
 
         $dataDiri = collect($dataDiri)->only(array_keys($aturanDiri))->all();
@@ -143,15 +121,16 @@ class PendaftaranController extends Controller
         if ($peserta) {
             $peserta->update($dataDiri);
         } else {
-            $peserta = Peserta::create(array_merge($dataDiri, ['user_id' => $user->id]));
+            $peserta = Peserta::create($dataDiri);
         }
 
         $pendaftaran = Pendaftaran::create([
             'nomor_pendaftaran' => Pendaftaran::generateNomor(),
             'peserta_id' => $peserta->id,
             'pelatihan_id' => $pelatihan->id,
+            'petugas_id' => Auth::id(),
             'tanggal_daftar' => now()->toDateString(),
-            // Berkas wajib sudah divalidasi bersama formulir, jadi peserta langsung tercatat.
+            // Berkas wajib sudah divalidasi bersama formulir.
             'status' => 'Disetujui',
             'catatan' => 'Berkas lengkap, peserta lolos seleksi administrasi.',
         ]);
@@ -162,28 +141,12 @@ class PendaftaranController extends Controller
             }
         }
 
-        return redirect()->route('peserta.pendaftaran.index')
-            ->with('success', 'Pendaftaran '.$pendaftaran->nomor_pendaftaran.' terkirim. '
-                .'Seluruh berkas wajib sudah terlengkapi, silakan ikuti seleksi tertulis dan wawancara.');
+        return redirect()->route('alur.index', ['tab' => 'mendaftar'])
+            ->with('success', 'Pendaftaran '.$pendaftaran->nomor_pendaftaran.' atas nama '.$peserta->nama_lengkap.' berhasil disimpan.');
     }
 
-    public function berkasPeserta(Pendaftaran $pendaftaran)
+    public function uploadBerkas(Request $request, Pendaftaran $pendaftaran)
     {
-        $this->pastikanMilikPeserta($pendaftaran);
-
-        $pendaftaran->load(['pelatihan', 'berkas']);
-
-        return view('pendaftaran.peserta-berkas', compact('pendaftaran'));
-    }
-
-    public function uploadBerkasPeserta(Request $request, Pendaftaran $pendaftaran)
-    {
-        $this->pastikanMilikPeserta($pendaftaran);
-
-        if ($pendaftaran->status === 'Ditolak') {
-            return back()->with('error', 'Pendaftaran ini sudah ditolak, berkas tidak dapat diunggah lagi.');
-        }
-
         $dibutuhkan = $pendaftaran->berkas_dibutuhkan;
 
         $validated = $request->validate([
@@ -196,37 +159,9 @@ class PendaftaranController extends Controller
             'berkas.max' => 'Ukuran file maksimal 2 MB.',
         ]);
 
-        $jenis = $validated['jenis'];
+        $this->simpanBerkas($pendaftaran, $validated['jenis'], $request->file('berkas'));
 
-        $this->simpanBerkas($pendaftaran, $jenis, $request->file('berkas'));
-
-        return back()->with('success', 'Berkas '.PendaftaranBerkas::label($jenis).' berhasil diunggah.');
-    }
-
-    public function showBerkasPeserta(Request $request, Pendaftaran $pendaftaran, PendaftaranBerkas $berkas)
-    {
-        $this->pastikanMilikPeserta($pendaftaran);
-
-        abort_unless($berkas->pendaftaran_id === $pendaftaran->id, 404);
-
-        return $this->sajikanBerkas($request, $berkas);
-    }
-
-    public function destroyPeserta(Request $request, Pendaftaran $pendaftaran)
-    {
-        $peserta = Auth::user()->peserta;
-
-        abort_unless($pendaftaran->peserta_id === $peserta?->id, 403);
-
-        if ($pendaftaran->hasilTest()->exists()) {
-            return back()->with('error', 'Pendaftaran yang sudah memiliki hasil tes tidak dapat dibatalkan.');
-        }
-
-        $this->hapusSemuaBerkas($pendaftaran);
-        $pendaftaran->delete();
-
-        return redirect()->route('peserta.pendaftaran.index')
-            ->with('success', 'Pendaftaran beserta berkasnya berhasil dibatalkan.');
+        return back()->with('success', 'Berkas '.PendaftaranBerkas::label($validated['jenis']).' berhasil diunggah.');
     }
 
     /* ---------------- HELPER ---------------- */
@@ -251,11 +186,6 @@ class PendaftaranController extends Controller
         }
 
         return $berkas;
-    }
-
-    private function pastikanMilikPeserta(Pendaftaran $pendaftaran): void
-    {
-        abort_unless($pendaftaran->peserta_id === Auth::user()?->peserta?->id, 403);
     }
 
     private function sajikanBerkas(Request $request, PendaftaranBerkas $berkas)

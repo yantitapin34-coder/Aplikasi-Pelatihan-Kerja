@@ -8,13 +8,13 @@
         <i class="fas fa-pen text-blue-500"></i> Edit Peserta Pelatihan
     </h1>
     <p class="text-sm text-gray-500">{{ $pesertaPelatihan->nomor_induk }} · {{ $pesertaPelatihan->peserta->nama_lengkap }}</p>
-    <a href="{{ route('admin.peserta-pelatihan.index') }}" class="text-sm text-blue-600 hover:underline">
+    <a href="{{ route('peserta-pelatihan.index') }}" class="text-sm text-blue-600 hover:underline">
         <i class="fas fa-arrow-left"></i> Kembali ke daftar peserta pelatihan
     </a>
 </div>
 
 <div class="card p-6">
-    <form method="POST" action="{{ route('admin.peserta-pelatihan.update', $pesertaPelatihan->id) }}">
+    <form method="POST" action="{{ route('peserta-pelatihan.update', $pesertaPelatihan->id) }}">
         @csrf
         @method('PUT')
         @include('peserta_pelatihan._form', ['options' => collect(), 'model' => $pesertaPelatihan])
@@ -31,7 +31,7 @@
             <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg btn-action">
                 <i class="fas fa-floppy-disk"></i> Perbarui Data
             </button>
-            <a href="{{ route('admin.peserta-pelatihan.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
+            <a href="{{ route('peserta-pelatihan.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
         </div>
     </form>
 </div>

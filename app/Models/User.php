@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -26,21 +25,9 @@ class User extends Authenticatable
         ];
     }
 
-    public function peserta(): HasOne
+    public function pendaftarans(): HasMany
     {
-        return $this->hasOne(Peserta::class);
-    }
-
-    public function pendaftarans(): HasManyThrough
-    {
-        return $this->hasManyThrough(
-            Pendaftaran::class,
-            Peserta::class,
-            'user_id',
-            'peserta_id',
-            'id',
-            'id'
-        );
+        return $this->hasMany(Pendaftaran::class, 'petugas_id');
     }
 
     public function isAdmin(): bool
@@ -48,21 +35,16 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    public function isPeserta(): bool
+    public function isPetugas(): bool
     {
-        return $this->role === 'peserta';
-    }
-
-    public function hasProfile(): bool
-    {
-        return $this->peserta !== null;
+        return $this->role === 'petugas';
     }
 
     public function getRoleLabelAttribute(): string
     {
         return match ($this->role) {
             'admin' => 'Administrator',
-            'peserta' => 'Peserta',
+            'petugas' => 'Petugas',
             default => 'Tidak Diketahui',
         };
     }
@@ -72,8 +54,8 @@ class User extends Authenticatable
         return $query->where('role', 'admin');
     }
 
-    public function scopePesertas($query)
+    public function scopePetugas($query)
     {
-        return $query->where('role', 'peserta');
+        return $query->where('role', 'petugas');
     }
 }

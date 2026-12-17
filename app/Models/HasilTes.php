@@ -9,8 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
-    'pendaftaran_id', 'nomor_ujian', 'tanggal_ujian', 'nilai_tulis', 'nilai_praktik',
-    'nilai_akhir', 'batas_lulus', 'status', 'keterangan',
+    'pendaftaran_id', 'nomor_ujian', 'tanggal_ujian', 'penilaian', 'status', 'keterangan',
 ])]
 class HasilTes extends Model
 {
@@ -22,10 +21,6 @@ class HasilTes extends Model
     {
         return [
             'tanggal_ujian' => 'date',
-            'nilai_tulis' => 'decimal:2',
-            'nilai_praktik' => 'decimal:2',
-            'nilai_akhir' => 'decimal:2',
-            'batas_lulus' => 'integer',
         ];
     }
 
@@ -47,11 +42,6 @@ class HasilTes extends Model
     public function getPelatihanAttribute(): ?Pelatihan
     {
         return $this->pendaftaran?->pelatihan;
-    }
-
-    public function hitungNilaiAkhir(): float
-    {
-        return round((($this->nilai_tulis * 0.4) + ($this->nilai_praktik * 0.6)), 2);
     }
 
     public function getStatusBadgeAttribute(): string

@@ -34,8 +34,8 @@ class KelulusanController extends Controller
 
         HasilTes::create($data);
 
-        return redirect()->route('admin.alur.index', ['tab' => 'tes'])
-            ->with('success', 'Hasil tes '.$pendaftaran->peserta->nama_lengkap.' berhasil disimpan ('.$data['status'].').');
+        return redirect()->route('alur.index', ['tab' => 'tes'])
+            ->with('success', 'Hasil tes '.$pendaftaran->peserta->nama_lengkap.' berhasil disimpan ('.$data['status'].', '.$data['penilaian'].').');
     }
 
     public function edit(HasilTes $kelulusan)
@@ -49,13 +49,13 @@ class KelulusanController extends Controller
     {
         $validated = $this->validateData($request, $kelulusan);
 
-        $pendaftaran = $validated['pendaftaran_id'] !== $kelulusan->pendaftaran_id
+        $pendaftaran = (int) $validated['pendaftaran_id'] !== $kelulusan->pendaftaran_id
             ? Pendaftaran::findOrFail($validated['pendaftaran_id'])
             : $kelulusan->pendaftaran;
 
         $kelulusan->update($this->prepareData($validated, $pendaftaran, $kelulusan));
 
-        return redirect()->route('admin.alur.index', ['tab' => 'tes'])
+        return redirect()->route('alur.index', ['tab' => 'tes'])
             ->with('success', 'Hasil tes berhasil diperbarui.');
     }
 
@@ -67,26 +67,18 @@ class KelulusanController extends Controller
 
         $kelulusan->delete();
 
-        return redirect()->route('admin.alur.index', ['tab' => 'tes'])
+        return redirect()->route('alur.index', ['tab' => 'tes'])
             ->with('success', 'Data hasil tes berhasil dihapus.');
     }
 
     private function prepareData(array $validated, Pendaftaran $pendaftaran, ?HasilTes $kelulusan = null): array
     {
-        $nilaiAkhir = round(
-            ($validated['nilai_tulis'] * 0.4) + ($validated['nilai_praktik'] * 0.6),
-            2
-        );
-
         return [
             'pendaftaran_id' => $pendaftaran->id,
             'nomor_ujian' => $validated['nomor_ujian'] ?? ($kelulusan?->nomor_ujian ?? HasilTes::generateNomorUjian()),
             'tanggal_ujian' => $validated['tanggal_ujian'],
-            'nilai_tulis' => $validated['nilai_tulis'],
-            'nilai_praktik' => $validated['nilai_praktik'],
-            'nilai_akhir' => $nilaiAkhir,
-            'batas_lulus' => $validated['batas_lulus'],
-            'status' => $nilaiAkhir >= $validated['batas_lulus'] ? 'Lulus' : 'Tidak Lulus',
+            'penilaian' => $validated['penilaian'],
+            'status' => $validated['status'],
             'keterangan' => $validated['keterangan'] ?? null,
         ];
     }
@@ -97,14 +89,13 @@ class KelulusanController extends Controller
             'pendaftaran_id' => 'required|exists:pendaftarans,id',
             'nomor_ujian' => 'nullable|string|max:30|unique:hasil_tests,nomor_ujian'.($kelulusan ? ",{$kelulusan->id}" : ''),
             'tanggal_ujian' => 'required|date',
-            'nilai_tulis' => 'required|numeric|min:0|max:100',
-            'nilai_praktik' => 'required|numeric|min:0|max:100',
-            'batas_lulus' => 'required|numeric|min:0|max:100',
+            'penilaian' => 'required|in:Cukup,Baik,Sangat Baik',
+            'status' => 'required|in:Lulus,Tidak Lulus',
             'keterangan' => 'nullable|string|max:255',
         ], [
             'pendaftaran_id.required' => 'Peserta yang mengikuti tes wajib dipilih.',
-            'nilai_tulis.max' => 'Nilai tulis maksimal 100.',
-            'nilai_praktik.max' => 'Nilai praktik maksimal 100.',
+            'penilaian.required' => 'Penilaian wajib dipilih.',
+            'status.required' => 'Status kelulusan wajib dipilih.',
             'nomor_ujian.unique' => 'Nomor ujian sudah digunakan.',
         ]);
     }

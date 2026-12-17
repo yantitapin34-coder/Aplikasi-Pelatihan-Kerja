@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'peserta_pelatihan_id', 'peserta_id', 'pelatihan_id', 'nomor_sertifikat', 'nomor_ijazah',
-    'tanggal_lulus', 'nilai_akhir', 'predikat', 'tahun_lulus', 'status_alumni',
+    'tanggal_lulus', 'predikat', 'tahun_lulus', 'status_alumni',
     'no_hp_aktif', 'email_aktif', 'alamat_domisili',
 ])]
 class Alumni extends Model
@@ -23,7 +23,6 @@ class Alumni extends Model
     {
         return [
             'tanggal_lulus' => 'date',
-            'nilai_akhir' => 'decimal:2',
             'tahun_lulus' => 'integer',
         ];
     }
@@ -62,8 +61,8 @@ class Alumni extends Model
     public function getPredikatBadgeAttribute(): string
     {
         return match ($this->predikat) {
-            'Sangat Memuaskan' => 'bg-purple-100 text-purple-800',
-            'Memuaskan' => 'bg-blue-100 text-blue-800',
+            'Sangat Baik' => 'bg-purple-100 text-purple-800',
+            'Baik' => 'bg-blue-100 text-blue-800',
             default => 'bg-gray-100 text-gray-800',
         };
     }

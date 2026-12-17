@@ -10,14 +10,14 @@
             <input type="text" value="{{ $model->peserta->nama_lengkap }} · {{ $model->pelatihan->nama_pelatihan }}"
                    class="form-control bg-gray-50 text-gray-500" readonly tabindex="-1">
             <p class="text-xs text-gray-500 mt-1">
-                Nomor ujian {{ $model->hasilTest->nomor_ujian }} · nilai akhir {{ number_format($model->hasilTest->nilai_akhir, 2) }}
+                Nomor ujian {{ $model->hasilTest->nomor_ujian }} · penilaian {{ $model->hasilTest->penilaian }}
             </p>
         @else
             <select name="hasil_test_id" required class="form-control @error('hasil_test_id') border-red-500 @enderror">
                 <option value="">-- Pilih peserta lulus tes --</option>
                 @foreach($options as $h)
                     <option value="{{ $h->id }}" @selected(old('hasil_test_id') == $h->id)>
-                        {{ $h->pendaftaran->peserta->nama_lengkap }} · {{ $h->pendaftaran->pelatihan->nama_pelatihan }} · nilai {{ number_format($h->nilai_akhir, 2) }}
+                        {{ $h->pendaftaran->peserta->nama_lengkap }} · {{ $h->pendaftaran->pelatihan->nama_pelatihan }} · · {{ $h->penilaian }}
                     </option>
                 @endforeach
             </select>

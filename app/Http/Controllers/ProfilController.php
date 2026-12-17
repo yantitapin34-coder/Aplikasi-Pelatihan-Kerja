@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\Hash;
 
 class ProfilController extends Controller
 {
+    /* ---------------- AKUN SENDIRI (Admin dan Petugas) ---------------- */
+
     public function index()
     {
-        $user = Auth::user()->load('peserta');
+        $user = Auth::user();
 
         return view('profil.index', compact('user'));
     }
@@ -19,55 +21,41 @@ class ProfilController extends Controller
     public function edit()
     {
         $user = Auth::user();
-        $peserta = $user->peserta;
 
-        return view('profil.edit', compact('user', 'peserta'));
+        return view('profil.edit', compact('user'));
     }
 
     public function update(Request $request)
     {
         $user = Auth::user();
 
-        $validatedAccount = $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:100|unique:users,email,'.$user->id,
             'password' => 'nullable|min:6|confirmed',
         ], [
             'email.unique' => 'Email sudah dipakai akun lain.',
             'password.min' => 'Password baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak sama.',
         ]);
 
-        $user->name = $validatedAccount['name'];
-        $user->email = $validatedAccount['email'];
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
 
-        if (!empty($validatedAccount['password'])) {
-            $user->password = Hash::make($validatedAccount['password']);
+        if (!empty($validated['password'])) {
+            $user->password = Hash::make($validated['password']);
         }
 
         $user->save();
 
-        if ($user->isPeserta()) {
-            $pesertaData = $request->validate($this->pesertaRules(), $this->pesertaMessages());
-
-            $peserta = $user->peserta ?? Peserta::create([
-                'user_id' => $user->id,
-                'nik' => $pesertaData['nik'],
-                'nama_lengkap' => $pesertaData['nama_lengkap'],
-                'tempat_lahir' => $pesertaData['tempat_lahir'],
-                'tanggal_lahir' => $pesertaData['tanggal_lahir'],
-                'jenis_kelamin' => $pesertaData['jenis_kelamin'],
-                'pendidikan_terakhir' => $pesertaData['pendidikan_terakhir'],
-            ]);
-
-            $peserta->update($pesertaData);
-        }
-
         return redirect()->route('profil.index')->with('success', 'Profil berhasil diperbarui.');
     }
 
-    public function indexAdmin(Request $request)
+    /* ---------------- DATA PESERTA (Petugas dan Admin) ---------------- */
+
+    public function indexPeserta(Request $request)
     {
-        $pesertas = Peserta::with('user')
+        $pesertas = Peserta::query()
             ->when($request->filled('q'), function ($query) use ($request) {
                 $q = $request->string('q');
                 $query->where(fn ($or) => $or
@@ -80,8 +68,25 @@ class ProfilController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('profil.admin-index', compact('pesertas'));
+        return view('profil.peserta-index', compact('pesertas'));
     }
+
+    public function editPeserta(Peserta $peserta)
+    {
+        return view('profil.peserta-edit', compact('peserta'));
+    }
+
+    public function updatePeserta(Request $request, Peserta $peserta)
+    {
+        $data = $request->validate(Peserta::aturanDiri($peserta->id), Peserta::pesanDiri());
+
+        $peserta->update($data);
+
+        return redirect()->route('peserta.index')
+            ->with('success', 'Data peserta '.$peserta->nama_lengkap.' berhasil diperbarui.');
+    }
+
+    /* ---------------- HAPUS PESERTA (hanya Admin, lewat rute admin) ---------------- */
 
     public function destroyAdmin(Peserta $peserta)
     {
@@ -89,20 +94,9 @@ class ProfilController extends Controller
             return back()->with('error', 'Peserta tidak dapat dihapus karena memiliki riwayat penempatan kerja.');
         }
 
-        $peserta->user?->delete();
         $peserta->delete();
 
-        return redirect()->route('admin.peserta.index')
-            ->with('success', 'Data peserta beserta akun loginnya berhasil dihapus.');
-    }
-
-    private function pesertaRules(): array
-    {
-        return Peserta::aturanDiri(Auth::user()->peserta?->id);
-    }
-
-    private function pesertaMessages(): array
-    {
-        return Peserta::pesanDiri();
+        return redirect()->route('peserta.index')
+            ->with('success', 'Data peserta berhasil dihapus beserta riwayatnya.');
     }
 }

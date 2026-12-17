@@ -8,7 +8,7 @@
         <i class="fas fa-pen text-blue-500"></i> Edit Penempatan Alumni
     </h1>
     <p class="text-sm text-gray-500">{{ $penempatan->nomor_penempatan }} · {{ $penempatan->peserta->nama_lengkap }} di {{ $penempatan->nama_perusahaan }}</p>
-    <a href="{{ route('admin.penempatan.index') }}" class="text-sm text-blue-600 hover:underline">
+    <a href="{{ route('penempatan.index') }}" class="text-sm text-blue-600 hover:underline">
         <i class="fas fa-arrow-left"></i> Kembali ke daftar penempatan
     </a>
 </div>
@@ -16,7 +16,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2">
         <div class="card p-6">
-            <form method="POST" action="{{ route('admin.penempatan.update', $penempatan->id) }}">
+            <form method="POST" action="{{ route('penempatan.update', $penempatan->id) }}">
                 @csrf
                 @method('PUT')
                 @include('penempatan._form', ['options' => collect(), 'model' => $penempatan])
@@ -25,7 +25,7 @@
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg btn-action">
                         <i class="fas fa-floppy-disk"></i> Perbarui Data
                     </button>
-                    <a href="{{ route('admin.penempatan.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
+                    <a href="{{ route('penempatan.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
                 </div>
             </form>
         </div>
@@ -40,7 +40,6 @@
                 'Pelatihan' => $penempatan->alumni->pelatihan->nama_pelatihan,
                 'No. Sertifikat' => $penempatan->alumni->nomor_sertifikat,
                 'Predikat' => $penempatan->alumni->predikat,
-                'Nilai Akhir' => number_format($penempatan->alumni->nilai_akhir, 2),
                 'Kontak' => $penempatan->alumni->no_hp_aktif ?? $penempatan->peserta->no_hp ?? '-',
                 'Status Alumni' => $penempatan->alumni->status_alumni,
             ] as $label => $value)

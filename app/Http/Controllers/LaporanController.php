@@ -65,17 +65,7 @@ class LaporanController extends Controller
         'semua' => [
             'judul' => 'Laporan Data Peserta Pelatihan Kerja',
             'file' => 'Laporan-Lengkap',
-            'bagian' => ['rekap', 'angkatan', 'mendaftar', 'kelulusan', 'peserta', 'alumni', 'penempatan'],
-        ],
-        'rekap' => [
-            'judul' => 'Rekapitulasi Alur Pelatihan Kerja',
-            'file' => 'Rekapitulasi-Alur',
-            'bagian' => ['rekap'],
-        ],
-        'angkatan' => [
-            'judul' => 'Daftar Angkatan Pelatihan dan Kuota',
-            'file' => 'Daftar-Angkatan',
-            'bagian' => ['angkatan'],
+            'bagian' => ['mendaftar', 'kelulusan', 'peserta', 'alumni', 'penempatan'],
         ],
         'mendaftar' => [
             'judul' => 'Daftar Peserta Pelatihan yang Mendaftar',
@@ -102,28 +92,14 @@ class LaporanController extends Controller
             'file' => 'Daftar-Penempatan-Alumni',
             'bagian' => ['penempatan'],
         ],
-        'dinas' => [
-            'judul' => 'Data Laporan Kegiatan Pelatihan Kerja',
-            'file' => 'Laporan-Kegiatan-Pelatihan',
-            'bagian' => ['dinas'],
-        ],
     ];
 
     /**
      * Tab halaman laporan memakai urutan yang sama dengan halaman Alur Peserta, jadi
-     * petugas cukup membuka satu tab per tahap alih-alih men-scroll enam daftar panjang.
+     * petugas cukup membuka satu tab per tahap, dari mendaftar sampai penempatan kerja.
      * `pdf` = kunci dokumen yang diunduh dari tab ini, `alur` = tab kelola tujuannya.
      */
     private const TAB = [
-        'rekap' => [
-            'label' => 'Rekap Alur',
-            'ikon' => 'fa-table-list',
-            'warna' => 'bg-slate-500',
-            'judul' => 'Rekapitulasi alur per angkatan',
-            'catatan' => 'Angka pendaftaran sampai penempatan dalam satu tabel, plus laporan kegiatan format dinas.',
-            'pdf' => null,
-            'alur' => null,
-        ],
         'mendaftar' => [
             'label' => 'Mendaftar',
             'ikon' => 'fa-user-plus',
@@ -174,7 +150,7 @@ class LaporanController extends Controller
     public function index(Request $request)
     {
         $data = $this->susunData($request);
-        $tab = isset(self::TAB[$request->input('tab')]) ? $request->input('tab') : 'rekap';
+        $tab = isset(self::TAB[$request->input('tab')]) ? $request->input('tab') : 'mendaftar';
         $daftar = $this->daftar($data);
 
         return view('laporan.index', $data + [
@@ -182,7 +158,6 @@ class LaporanController extends Controller
             'tabs' => self::TAB,
             'daftar' => $daftar,
             'jumlahTab' => [
-                'rekap' => count($data['rekapan']),
                 'mendaftar' => count($daftar['mendaftar']),
                 'kelulusan' => count($daftar['kelulusan']),
                 'peserta' => count($daftar['peserta']),
@@ -193,38 +168,52 @@ class LaporanController extends Controller
     }
 
     /**
-     * Susunan kolom kelima daftar tahap sengaja identik (kolom hanya dibuang di form Edit),
-     * jadi satu tabel di view bisa dipakai bergantian oleh semua tab.
+     * Kelima daftar memakai susunan kolom format dinas yang sama, jadi satu tabel
+     * di view (dan di PDF) bisa dipakai bergantian oleh semua tahap.
      */
     private function daftar(array $data): array
     {
         return [
             'mendaftar' => $data['mendaftars']
-                ->map(fn ($d) => $this->baris($d->peserta, $d->pelatihan, $d->status, $d->status_badge))
+                ->map(fn ($d) => $this->baris($d->peserta, $d->pelatihan, $d->status, $d->status_badge, $data['acuan']))
                 ->values()->all(),
             'kelulusan' => $data['kelulusans']
-                ->map(fn ($t) => $this->baris($t->peserta, $t->pelatihan, $t->status, $t->status_badge))
+                ->map(fn ($t) => $this->baris($t->peserta, $t->pelatihan, $t->status, $t->status_badge, $data['acuan']))
                 ->values()->all(),
             'peserta' => $data['pesertaPelatihans']
-                ->map(fn ($pp) => $this->baris($pp->peserta, $pp->pelatihan, $pp->status, $pp->status_badge))
+                ->map(fn ($pp) => $this->baris($pp->peserta, $pp->pelatihan, $pp->status, $pp->status_badge, $data['acuan']))
                 ->values()->all(),
             'alumni' => $data['alumnis']
-                ->map(fn ($a) => $this->baris($a->peserta, $a->pelatihan, $a->status_alumni, $a->status_badge))
+                ->map(fn ($a) => $this->baris($a->peserta, $a->pelatihan, $a->status_alumni, $a->status_badge, $data['acuan']))
                 ->values()->all(),
             'penempatan' => $data['penempatans']
-                ->map(fn ($tp) => $this->baris($tp->peserta, $tp->alumni?->pelatihan, $tp->status, $tp->status_badge))
+                ->map(fn ($tp) => $this->baris($tp->peserta, $tp->alumni?->pelatihan, $tp->status, $tp->status_badge, $data['acuan']))
                 ->values()->all(),
         ];
     }
 
-    private function baris(?Peserta $peserta, ?Pelatihan $pelatihan, string $status, string $badge): array
+    /**
+     * Satu baris laporan dengan kolom format dinas ("Data Laporan Kegiatan Pelatihan Kerja"):
+     * wilayah, jenis sertifikasi, sudah/belum pelatihan, sudah/belum bekerja, dan kesesuaian.
+     * Kolom Status tambahan menunjukkan posisi peserta pada tahap laporan yang dibuka.
+     */
+    private function baris(?Peserta $peserta, ?Pelatihan $pelatihan, string $status, string $badge, array $acuan): array
     {
+        $penempatan = $peserta ? ($acuan['kerja'][$peserta->id] ?? null) : null;
+        $bekerja = $penempatan && in_array($penempatan->status, ['Ditempatkan', 'Bekerja'], true);
+        $selesai = $peserta && $pelatihan && isset($acuan['selesai'][$peserta->id.'-'.$pelatihan->id]);
+
         return [
             'nama' => $peserta?->nama_lengkap ?? '-',
-            'nik' => $peserta?->nik ?? '-',
-            'desa' => $peserta?->kelurahan ?: '-',
+            'angkatan' => $pelatihan?->nama_pelatihan ?? '-',
+            'kota' => $peserta?->kota ?: '-',
             'kecamatan' => $peserta?->kecamatan ?: '-',
-            'pelatihan' => $pelatihan?->nama_pelatihan ?? '-',
+            'desa' => $peserta?->kelurahan ?: '-',
+            'sertifikasi' => Pelatihan::kejuruanProgram($pelatihan?->kejuruan),
+            'pelatihan' => $selesai ? 'Sudah' : 'Belum',
+            'bekerja' => $bekerja ? 'Sudah' : 'Belum',
+            'kesesuaian' => $penempatan?->kesesuaian_kerja ?? '-',
+            'kesesuaian_badge' => $penempatan?->kesesuaian_badge ?? 'bg-gray-100 text-gray-500',
             'ikon' => $pelatihan?->kejuruan_ikon ?? 'fa-circle-question',
             'warna' => $pelatihan?->kejuruan_warna ?? 'bg-gray-100 text-gray-500',
             'status' => $status,
@@ -233,7 +222,7 @@ class LaporanController extends Controller
     }
 
     /**
-     * A4 landscape agar tabel panjang tetap terbaca. Tanpa param "jenis" seluruh
+     * Kertas F4 tegak (215 x 330 mm), sama dengan surat dinas. Tanpa param "jenis" seluruh
      * daftar digabung dalam satu berkas; "pratinjau=1" menampilkannya di browser.
      */
     public function pdf(Request $request)
@@ -244,8 +233,9 @@ class LaporanController extends Controller
         $data = $this->susunData($request);
         $data['jenis'] = $jenis;
         $data['dokumen'] = $dokumen;
+        $data['daftar'] = $this->daftar($data);
 
-        $pdf = Pdf::setPaper('A4', 'landscape')->loadView('laporan.pdf', $data);
+        $pdf = Pdf::setPaper([0, 0, 609.45, 935.43], 'portrait')->loadView('laporan.pdf', $data);
         $this->catKaki($pdf, 'Bidang PPTK Disnaker Kabupaten Tapin · '.$dokumen['judul']
             .' · dicetak '.now()->format('d/m/Y H:i').' WITA');
 
@@ -268,7 +258,7 @@ class LaporanController extends Controller
     {
         $pdf->getDomPDF()->getCanvas()->page_script(
             function (int $nomor, int $total, $kanvas, $fontMetrics) use ($keterangan) {
-                $font = $fontMetrics->get_font('DejaVu Sans', 'normal');
+                $font = $fontMetrics->get_font('Helvetica', 'normal');
                 $lebar = $kanvas->get_width();
                 $bawah = $kanvas->get_height() - 20;
 
@@ -302,6 +292,14 @@ class LaporanController extends Controller
 
         $pelatihans = Pelatihan::orderBy('tanggal_mulai')->get();
 
+        // Acuan kolom "sudah pelatihan" dan "sudah bekerja" dibaca dari seluruh data, tidak ikut disaring.
+        $acuan = [
+            'selesai' => PesertaPelatihan::where('status', 'Selesai')->get()
+                ->mapWithKeys(fn ($pp) => [$pp->peserta_id.'-'.$pp->pelatihan_id => true])->all(),
+            'kerja' => Penempatan::with('alumni.pelatihan')->orderByDesc('tanggal_penempatan')->orderByDesc('id')
+                ->get()->unique('peserta_id')->keyBy('peserta_id')->all(),
+        ];
+
         return [
             'filter' => $filter,
             'pelatihans' => $pelatihans,
@@ -311,36 +309,8 @@ class LaporanController extends Controller
             'alumnis' => $bagian['alumni'],
             'penempatans' => $bagian['penempatan'],
             'rekap' => $this->rekap($bagian),
-            'rekapan' => $this->rekapanPerPelatihan($pelatihans, $filter, $bagian),
-            'angkatans' => $this->rekapanPerPelatihan($pelatihans, $filter, $bagian, false),
-            'dinas' => $this->dinas($bagian['peserta']),
+            'acuan' => $acuan,
         ];
-    }
-
-    /**
-     * Susunan kolom mengikuti "Data Laporan Kegiatan Pelatihan Kerja" keluaran Bidang PPTK:
-     * satu baris per peserta angkatan dengan wilayah, jenis sertifikasi, status pelatihan,
-     * status kerja, dan kesesuaian pekerjaan dengan kejuruannya.
-     */
-    private function dinas($pesertas): array
-    {
-        return $pesertas->map(function (PesertaPelatihan $pp) {
-            $penempatan = $pp->alumni?->penempatans->sortByDesc('tanggal_penempatan')->first();
-            $bekerja = $penempatan && in_array($penempatan->status, ['Ditempatkan', 'Bekerja'], true);
-
-            return [
-                'nama' => $pp->peserta?->nama_lengkap ?? '-',
-                'angkatan' => $pp->pelatihan?->nama_pelatihan ?? '-',
-                'kota' => $pp->peserta?->kota ?: '-',
-                'kecamatan' => $pp->peserta?->kecamatan ?: '-',
-                'desa' => $pp->peserta?->kelurahan ?: '-',
-                'sertifikasi' => Pelatihan::kejuruanProgram($pp->pelatihan?->kejuruan),
-                'pelatihan' => $pp->status === 'Selesai' ? 'Sudah' : 'Belum',
-                'bekerja' => $bekerja ? 'Sudah' : 'Belum',
-                'kesesuaian' => $penempatan?->kesesuaian_kerja ?? '-',
-                'badge' => $penempatan?->kesesuaian_badge ?? 'bg-gray-100 text-gray-500',
-            ];
-        })->sortBy(['angkatan', 'nama'])->values()->all();
     }
 
     private function kejuruanValid(?string $kode): ?string
@@ -389,16 +359,16 @@ class LaporanController extends Controller
         }
     }
 
+    /**
+     * Angka ringkas yang dicetak pada baris jumlah di tiap PDF (diterima, lulus, aktif, dst.).
+     */
     private function rekap(array $bagian): array
     {
         $mendaftar = $bagian['mendaftar'];
         $kelulusan = $bagian['kelulusan'];
         $peserta = $bagian['peserta'];
-        $alumni = $bagian['alumni'];
-        $penempatan = $bagian['penempatan'];
 
         return [
-            'mendaftar' => $mendaftar->count(),
             'belum_tes' => $mendaftar->filter(fn ($p) => $p->status === 'Disetujui' && !$p->hasilTest)->count(),
             'disetujui' => $mendaftar->where('status', 'Disetujui')->count(),
             'ditolak' => $mendaftar->where('status', 'Ditolak')->count(),
@@ -407,49 +377,8 @@ class LaporanController extends Controller
             'peserta_aktif' => $peserta->where('status', 'Aktif')->count(),
             'peserta_selesai' => $peserta->where('status', 'Selesai')->count(),
             'peserta_keluar' => $peserta->where('status', 'Keluar')->count(),
-            'alumni' => $alumni->count(),
-            'ditempatkan' => $penempatan->whereIn('status', ['Ditempatkan', 'Bekerja'])->count(),
-            'diproses' => $penempatan->where('status', 'Diproses')->count(),
-            'alumni_belum' => $alumni->filter(fn ($a) => $a->penempatans
-                ->whereIn('status', ['Ditempatkan', 'Bekerja'])->isEmpty())->count(),
+            'ditempatkan' => $bagian['penempatan']->whereIn('status', ['Ditempatkan', 'Bekerja'])->count(),
+            'diproses' => $bagian['penempatan']->where('status', 'Diproses')->count(),
         ];
-    }
-
-    /**
-     * Rekap per pelatihan agar alur proses (daftar -> tes -> pelatihan -> alumni -> kerja)
-     * terlihat dalam satu tabel. $hanyaBerIsi membuang angkatan yang belum punya data
-     * sama sekali, kecuali untuk daftar angkatan yang justru menampilkan jadwal lengkap.
-     */
-    private function rekapanPerPelatihan($pelatihans, array $filter, array $bagian, bool $hanyaBerIsi = true): array
-    {
-        $terpilih = $pelatihans
-            ->when($filter['pelatihan_id'], fn ($all) => $all->where('id', $filter['pelatihan_id']))
-            ->when($filter['kejuruan'], fn ($all) => $all->where('kejuruan', $filter['kejuruan']));
-
-        $rekapan = [];
-
-        foreach ($terpilih as $p) {
-            $baris = [
-                'pelatihan' => $p,
-                'mendaftar' => $bagian['mendaftar']->where('pelatihan_id', $p->id)->count(),
-                'disetujui' => $bagian['mendaftar']->where('pelatihan_id', $p->id)
-                    ->where('status', 'Disetujui')->count(),
-                'lulus' => $bagian['kelulusan']
-                    ->filter(fn ($t) => $t->pendaftaran?->pelatihan_id === $p->id && $t->status === 'Lulus')
-                    ->count(),
-                'peserta' => $bagian['peserta']->where('pelatihan_id', $p->id)->count(),
-                'alumni' => $bagian['alumni']->where('pelatihan_id', $p->id)->count(),
-                'ditempatkan' => $bagian['penempatan']
-                    ->filter(fn ($tp) => $tp->alumni?->pelatihan_id === $p->id
-                        && in_array($tp->status, ['Ditempatkan', 'Bekerja'], true))
-                    ->count(),
-            ];
-
-            if (!$hanyaBerIsi || array_sum(array_slice($baris, 1, null, true)) > 0) {
-                $rekapan[] = $baris;
-            }
-        }
-
-        return $rekapan;
     }
 }

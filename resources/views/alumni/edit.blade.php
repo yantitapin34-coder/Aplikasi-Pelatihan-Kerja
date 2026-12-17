@@ -8,7 +8,7 @@
         <i class="fas fa-pen text-blue-500"></i> Edit Data Alumni
     </h1>
     <p class="text-sm text-gray-500">{{ $alumni->nomor_sertifikat }} · {{ $alumni->peserta->nama_lengkap }}</p>
-    <a href="{{ route('admin.alumni.index') }}" class="text-sm text-blue-600 hover:underline">
+    <a href="{{ route('alumni.index') }}" class="text-sm text-blue-600 hover:underline">
         <i class="fas fa-arrow-left"></i> Kembali ke daftar alumni
     </a>
 </div>
@@ -16,7 +16,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2">
         <div class="card p-6">
-            <form method="POST" action="{{ route('admin.alumni.update', $alumni->id) }}">
+            <form method="POST" action="{{ route('alumni.update', $alumni->id) }}">
                 @csrf
                 @method('PUT')
                 @include('alumni._form', ['options' => collect(), 'model' => $alumni])
@@ -25,7 +25,7 @@
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg btn-action">
                         <i class="fas fa-floppy-disk"></i> Perbarui Data
                     </button>
-                    <a href="{{ route('admin.alumni.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
+                    <a href="{{ route('alumni.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
                 </div>
             </form>
         </div>
@@ -44,7 +44,7 @@
                 </div>
             @empty
                 <p class="text-sm text-gray-500">Belum memiliki riwayat penempatan kerja.</p>
-                <a href="{{ route('admin.penempatan.create') }}" class="inline-block mt-2 text-sm text-blue-600 font-semibold hover:underline">
+                <a href="{{ route('penempatan.create') }}" class="inline-block mt-2 text-sm text-blue-600 font-semibold hover:underline">
                     <i class="fas fa-briefcase"></i> Buat data penempatan
                 </a>
             @endforelse

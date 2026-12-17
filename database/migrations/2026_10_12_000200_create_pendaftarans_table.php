@@ -14,6 +14,8 @@ return new class extends Migration
             $table->foreignId('peserta_id')->constrained()->cascadeOnDelete();
             $table->foreignId('pelatihan_id')->constrained()->cascadeOnDelete();
             $table->date('tanggal_daftar');
+            // Petugas yang menerima peserta di kantor
+            $table->foreignId('petugas_id')->nullable()->constrained('users')->nullOnDelete();
             // Tanpa status penunda: pendaftaran hanya bisa dibuat bersama seluruh berkas wajib.
             $table->enum('status', ['Disetujui', 'Ditolak'])->default('Disetujui');
             $table->text('catatan')->nullable();

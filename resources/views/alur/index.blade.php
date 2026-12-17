@@ -22,7 +22,7 @@
 <div class="flex flex-wrap gap-2 mb-5">
     @foreach($tabs as $kode => $t)
         @php $aktif = $kode === $tab; @endphp
-        <a href="{{ route('admin.alur.index', ['tab' => $kode]) }}"
+        <a href="{{ route('alur.index', ['tab' => $kode]) }}"
            class="px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2 transition
                   {{ $aktif ? 'bg-blue-600 text-white shadow-lg' : 'bg-white text-gray-700 hover:bg-blue-50 shadow' }}">
             <i class="fas {{ $t['ikon'] }}"></i> {{ $t['label'] }}
@@ -35,7 +35,7 @@
 
 {{-- Penyaring --}}
 <div class="card p-4 mb-5">
-    <form method="GET" action="{{ route('admin.alur.index') }}" class="flex flex-wrap items-end gap-3">
+    <form method="GET" action="{{ route('alur.index') }}" class="flex flex-wrap items-end gap-3">
         <input type="hidden" name="tab" value="{{ $tab }}">
         <div class="flex-1 min-w-[220px]">
             <label class="form-label">Cari nama atau NIK</label>
@@ -66,7 +66,7 @@
             <i class="fas fa-magnifying-glass"></i> Terapkan
         </button>
         @if($cari !== '' || $pelatihanId || $berkas)
-            <a href="{{ route('admin.alur.index', ['tab' => $tab]) }}" class="text-sm text-blue-600 hover:underline pb-2">
+            <a href="{{ route('alur.index', ['tab' => $tab]) }}" class="text-sm text-blue-600 hover:underline pb-2">
                 <i class="fas fa-rotate-left"></i> Bersihkan
             </a>
         @endif
@@ -153,8 +153,8 @@
 </div>
 
 <p class="text-xs text-gray-500 mt-4">
-    <i class="fas fa-circle-info"></i>
-    Butuh dokumen untuk dinas? Unduh PDF per tahap melalui menu
-    <a href="{{ route('admin.laporan.index') }}" class="text-blue-600 hover:underline">Laporan</a>.
+        <i class="fas fa-circle-info"></i>
+        Butuh dokumen untuk dinas? Unduh PDF per tahap melalui menu
+        <a href="{{ route('admin.laporan.index') }}" class="text-blue-600 hover:underline">Laporan</a>.
 </p>
 @endsection

@@ -7,7 +7,7 @@
     <h1 class="text-2xl font-bold text-gray-800">
         <i class="fas fa-check-double text-blue-500"></i> Verifikasi Pendaftaran
     </h1>
-    <a href="{{ route('admin.pendaftaran.index') }}" class="text-sm text-blue-600 hover:underline">
+    <a href="{{ route('pendaftaran.index') }}" class="text-sm text-blue-600 hover:underline">
         <i class="fas fa-arrow-left"></i> Kembali ke daftar pendaftaran
     </a>
 </div>
@@ -68,9 +68,9 @@
                         @if($berkas)
                             <span class="flex items-center gap-2 whitespace-nowrap">
                                 <span class="text-xs text-gray-500">{{ $berkas->ukuran_label }} · {{ $berkas->ekstensi }}</span>
-                                <a href="{{ route('admin.pendaftaran.berkas.show', [$pendaftaran, $berkas]) }}" target="_blank"
+                                <a href="{{ route('pendaftaran.berkas.show', [$pendaftaran, $berkas]) }}" target="_blank"
                                    class="text-blue-600 hover:text-blue-800 text-xs font-medium"><i class="fas fa-eye"></i> Lihat</a>
-                                <a href="{{ route('admin.pendaftaran.berkas.show', [$pendaftaran, $berkas]) }}?unduh=1"
+                                <a href="{{ route('pendaftaran.berkas.show', [$pendaftaran, $berkas]) }}?unduh=1"
                                    class="text-gray-600 hover:text-gray-800 text-xs font-medium"><i class="fas fa-download"></i></a>
                             </span>
                         @else
@@ -93,7 +93,7 @@
     <!-- Form verifikasi -->
     <div class="lg:col-span-2">
         <div class="card p-6">
-            <form method="POST" action="{{ route('admin.pendaftaran.update', $pendaftaran->id) }}">
+            <form method="POST" action="{{ route('pendaftaran.update', $pendaftaran->id) }}">
                 @csrf
                 @method('PUT')
 
@@ -144,7 +144,7 @@
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg btn-action">
                         <i class="fas fa-floppy-disk"></i> Simpan Verifikasi
                     </button>
-                    <a href="{{ route('admin.pendaftaran.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
+                    <a href="{{ route('pendaftaran.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
                 </div>
             </form>
         </div>

@@ -40,37 +40,33 @@
     </div>
 
     <div>
-        <label class="form-label">Batas Lulus (KKM) <span class="text-red-500">*</span></label>
-        <input type="number" name="batas_lulus" min="0" max="100" step="1" required
-               value="{{ old('batas_lulus', $model->batas_lulus ?? 70) }}" class="form-control">
-        @error('batas_lulus') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        <label class="form-label">Penilaian <span class="text-red-500">*</span></label>
+        <select name="penilaian" required class="form-control @error('penilaian') border-red-500 @enderror">
+            @foreach(['Cukup', 'Baik', 'Sangat Baik'] as $p)
+                <option value="{{ $p }}" @selected(old('penilaian', $model->penilaian ?? 'Cukup') === $p)>{{ $p }}</option>
+            @endforeach
+        </select>
+        @error('penilaian') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
     </div>
 
     <div>
-        <label class="form-label">Nilai Tulis (bobot 40%) <span class="text-red-500">*</span></label>
-        <input type="number" name="nilai_tulis" min="0" max="100" step="0.01" required
-               value="{{ old('nilai_tulis', $model->nilai_tulis ?? '') }}"
-               class="form-control @error('nilai_tulis') border-red-500 @enderror" placeholder="0 - 100">
-        @error('nilai_tulis') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-    </div>
-
-    <div>
-        <label class="form-label">Nilai Praktik (bobot 60%) <span class="text-red-500">*</span></label>
-        <input type="number" name="nilai_praktik" min="0" max="100" step="0.01" required
-               value="{{ old('nilai_praktik', $model->nilai_praktik ?? '') }}"
-               class="form-control @error('nilai_praktik') border-red-500 @enderror" placeholder="0 - 100">
-        @error('nilai_praktik') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        <label class="form-label">Status Kelulusan <span class="text-red-500">*</span></label>
+        <select name="status" required class="form-control @error('status') border-red-500 @enderror">
+            @foreach(['Lulus', 'Tidak Lulus'] as $s)
+                <option value="{{ $s }}" @selected(old('status', $model->status ?? 'Lulus') === $s)>{{ $s }}</option>
+            @endforeach
+        </select>
+        @error('status') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
     </div>
 
     <div class="md:col-span-2">
         <label class="form-label">Keterangan</label>
         <input type="text" name="keterangan" value="{{ old('keterangan', $model->keterangan) }}" class="form-control"
-               placeholder="Contoh: Lulus dengan catatan remedial praktik">
+               placeholder="Contoh: Lulus dengan catatan perbaikan praktik">
     </div>
 </div>
 
 <div class="bg-blue-50 border-l-4 border-blue-400 text-blue-800 text-sm p-4 rounded-lg mt-4">
-    <i class="fas fa-calculator"></i>
-    Nilai akhir dihitung otomatis: <b>(nilai tulis x 40%) + (nilai praktik x 60%)</b>.
-    Peserta dinyatakan <b>Lulus</b> bila nilai akhir &ge; batas lulus.
+    <i class="fas fa-circle-info"></i>
+    Petugas memilih <b>Penilaian</b> (Cukup, Baik, Sangat Baik) dan menetapkan <b>Status</b> kelulusan peserta.
 </div>

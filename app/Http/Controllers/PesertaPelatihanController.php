@@ -13,7 +13,7 @@ class PesertaPelatihanController extends Controller
         $lulusBelumMasuk = HasilTes::with(['pendaftaran.peserta', 'pendaftaran.pelatihan'])
             ->where('status', 'Lulus')
             ->whereDoesntHave('pesertaPelatihan')
-            ->orderByDesc('nilai_akhir')
+            ->orderByDesc('id')
             ->get();
 
         return view('peserta_pelatihan.create', compact('lulusBelumMasuk'));
@@ -43,7 +43,7 @@ class PesertaPelatihanController extends Controller
             'catatan' => $validated['catatan'] ?? null,
         ]);
 
-        return redirect()->route('admin.alur.index', ['tab' => 'pelatihan'])
+        return redirect()->route('alur.index', ['tab' => 'pelatihan'])
             ->with('success', $hasilTest->pendaftaran->peserta->nama_lengkap.' berhasil ditambahkan ke peserta pelatihan.');
     }
 
@@ -71,7 +71,7 @@ class PesertaPelatihanController extends Controller
             'catatan' => $validated['catatan'] ?? null,
         ]);
 
-        return redirect()->route('admin.alur.index', ['tab' => 'pelatihan'])
+        return redirect()->route('alur.index', ['tab' => 'pelatihan'])
             ->with('success', 'Data peserta pelatihan berhasil diperbarui.');
     }
 
@@ -83,7 +83,7 @@ class PesertaPelatihanController extends Controller
 
         $pesertaPelatihan->delete();
 
-        return redirect()->route('admin.alur.index', ['tab' => 'pelatihan'])
+        return redirect()->route('alur.index', ['tab' => 'pelatihan'])
             ->with('success', 'Data peserta pelatihan berhasil dihapus.');
     }
 

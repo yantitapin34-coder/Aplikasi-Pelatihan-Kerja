@@ -77,15 +77,15 @@ class AlurController extends Controller
                 'ikon' => 'fa-user-plus',
                 'warna' => 'bg-yellow-500',
                 'judul' => 'Peserta yang mendaftar pelatihan',
-                'catatan' => 'Periksa kelengkapan berkas persyaratan, lalu setujui atau tolak pendaftaran.',
+                'catatan' => 'Petugas memeriksa kelengkapan berkas persyaratan, lalu menyetujui atau menolak pendaftaran.',
                 'model' => Pendaftaran::class,
                 'with' => ['peserta', 'pelatihan', 'berkas', 'hasilTest'],
                 'jalur_peserta' => 'peserta',
                 'jalur_pelatihan' => 'pelatihan',
                 'urut' => 'tanggal_daftar',
                 'saring' => true,
-                'tambah' => null,
-                'hapus' => 'admin.pendaftaran.destroy',
+                'tambah' => ['label' => 'Pendaftaran Baru', 'url' => route('pendaftaran.create'), 'ikon' => 'fa-plus'],
+                'hapus' => 'pendaftaran.destroy',
                 'baris' => fn ($d) => $this->baku(
                     $d,
                     $d->peserta,
@@ -96,7 +96,7 @@ class AlurController extends Controller
                     $d->kekurangan_berkas === []
                         ? ($d->hasilTest ? 'Hasil tes: '.$d->hasilTest->status : 'Berkas lengkap, belum dites')
                         : 'Berkas kurang: '.implode(', ', $d->kekurangan_berkas),
-                    $this->aksi('Verifikasi berkas', 'fa-check-double', route('admin.pendaftaran.edit', $d->id)),
+                    $this->aksi('Verifikasi berkas', 'fa-check-double', route('pendaftaran.edit', $d->id)),
                     'Hapus pendaftaran '.$d->nomor_pendaftaran.'?'
                 ),
             ],
@@ -111,8 +111,8 @@ class AlurController extends Controller
                 'jalur_peserta' => 'pendaftaran.peserta',
                 'jalur_pelatihan' => 'pendaftaran.pelatihan',
                 'urut' => 'tanggal_ujian',
-                'tambah' => ['label' => 'Input hasil tes', 'url' => route('admin.kelulusan.create'), 'ikon' => 'fa-plus'],
-                'hapus' => 'admin.kelulusan.destroy',
+                'tambah' => ['label' => 'Input hasil tes', 'url' => route('kelulusan.create'), 'ikon' => 'fa-plus'],
+                'hapus' => 'kelulusan.destroy',
                 'baris' => fn ($h) => $this->baku(
                     $h,
                     $h->pendaftaran->peserta,
@@ -120,8 +120,8 @@ class AlurController extends Controller
                     'No. ujian '.$h->nomor_ujian,
                     $h->status,
                     $h->status_badge,
-                    'Nilai akhir '.number_format((float) $h->nilai_akhir, 0, ',', '.'),
-                    $this->aksi('Ubah nilai', 'fa-pen', route('admin.kelulusan.edit', $h->id)),
+                    'Penilaian '.$h->penilaian,
+                    $this->aksi('Ubah nilai', 'fa-pen', route('kelulusan.edit', $h->id)),
                     'Hapus hasil tes '.$h->nomor_ujian.'?'
                 ),
             ],
@@ -136,8 +136,8 @@ class AlurController extends Controller
                 'jalur_peserta' => 'peserta',
                 'jalur_pelatihan' => 'pelatihan',
                 'urut' => 'tanggal_masuk',
-                'tambah' => ['label' => 'Daftarkan ke angkatan', 'url' => route('admin.peserta-pelatihan.create'), 'ikon' => 'fa-plus'],
-                'hapus' => 'admin.peserta-pelatihan.destroy',
+                'tambah' => ['label' => 'Daftarkan ke angkatan', 'url' => route('peserta-pelatihan.create'), 'ikon' => 'fa-plus'],
+                'hapus' => 'peserta-pelatihan.destroy',
                 'baris' => fn ($pp) => $this->baku(
                     $pp,
                     $pp->peserta,
@@ -147,7 +147,7 @@ class AlurController extends Controller
                     $pp->status_badge,
                     $pp->alumni ? 'Sudah alumni: '.$pp->alumni->nomor_sertifikat
                         : 'Kehadiran '.($pp->kehadiran === null ? '-' : number_format((float) $pp->kehadiran, 1, ',', '.').'%'),
-                    $this->aksi('Ubah data peserta', 'fa-pen', route('admin.peserta-pelatihan.edit', $pp->id)),
+                    $this->aksi('Ubah data peserta', 'fa-pen', route('peserta-pelatihan.edit', $pp->id)),
                     'Hapus '.$pp->peserta->nama_lengkap.' dari daftar peserta pelatihan?'
                 ),
             ],
@@ -162,8 +162,8 @@ class AlurController extends Controller
                 'jalur_peserta' => 'peserta',
                 'jalur_pelatihan' => 'pelatihan',
                 'urut' => 'tanggal_lulus',
-                'tambah' => ['label' => 'Buat data alumni', 'url' => route('admin.alumni.create'), 'ikon' => 'fa-plus'],
-                'hapus' => 'admin.alumni.destroy',
+                'tambah' => ['label' => 'Buat data alumni', 'url' => route('alumni.create'), 'ikon' => 'fa-plus'],
+                'hapus' => 'alumni.destroy',
                 'baris' => fn ($a) => $this->baku(
                     $a,
                     $a->peserta,
@@ -171,8 +171,8 @@ class AlurController extends Controller
                     'Sertifikat '.$a->nomor_sertifikat,
                     $a->status_alumni,
                     $a->status_badge,
-                    'Nilai '.number_format((float) $a->nilai_akhir, 0, ',', '.').($a->predikat ? ' · '.$a->predikat : ''),
-                    $this->aksi('Ubah data alumni', 'fa-pen', route('admin.alumni.edit', $a->id)),
+                    'Predikat '.$a->predikat,
+                    $this->aksi('Ubah data alumni', 'fa-pen', route('alumni.edit', $a->id)),
                     'Hapus data alumni '.$a->peserta->nama_lengkap.'?'
                 ),
             ],
@@ -187,8 +187,8 @@ class AlurController extends Controller
                 'jalur_peserta' => 'peserta',
                 'jalur_pelatihan' => 'alumni.pelatihan',
                 'urut' => 'tanggal_penempatan',
-                'tambah' => ['label' => 'Catat penempatan', 'url' => route('admin.penempatan.create'), 'ikon' => 'fa-plus'],
-                'hapus' => 'admin.penempatan.destroy',
+                'tambah' => ['label' => 'Catat penempatan', 'url' => route('penempatan.create'), 'ikon' => 'fa-plus'],
+                'hapus' => 'penempatan.destroy',
                 'baris' => fn ($tp) => $this->baku(
                     $tp,
                     $tp->peserta,
@@ -197,7 +197,7 @@ class AlurController extends Controller
                     $tp->status,
                     $tp->status_badge,
                     $tp->nama_perusahaan.' · '.$tp->jabatan,
-                    $this->aksi('Ubah penempatan', 'fa-pen', route('admin.penempatan.edit', $tp->id)),
+                    $this->aksi('Ubah penempatan', 'fa-pen', route('penempatan.edit', $tp->id)),
                     'Hapus catatan penempatan '.$tp->peserta->nama_lengkap.'?'
                 ),
             ],

@@ -13,10 +13,7 @@ return new class extends Migration
             $table->foreignId('pendaftaran_id')->unique()->constrained()->cascadeOnDelete();
             $table->string('nomor_ujian')->nullable()->unique();
             $table->date('tanggal_ujian');
-            $table->decimal('nilai_tulis', 5, 2)->default(0);
-            $table->decimal('nilai_praktik', 5, 2)->default(0);
-            $table->decimal('nilai_akhir', 5, 2)->default(0);
-            $table->unsignedTinyInteger('batas_lulus')->default(70);
+            $table->enum('penilaian', ['Cukup', 'Baik', 'Sangat Baik'])->default('Cukup');
             $table->enum('status', ['Lulus', 'Tidak Lulus'])->default('Tidak Lulus');
             $table->string('keterangan')->nullable();
             $table->timestamps();

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Pelatihan')
+@section('title', 'Pendaftaran Baru')
 
 @section('content')
 @php
@@ -31,16 +31,17 @@
 <div class="max-w-3xl mx-auto">
     <div class="mb-4">
         <h1 class="text-2xl font-bold text-gray-800">
-            <i class="fas fa-file-signature text-blue-500"></i> Daftar Pelatihan
+            <i class="fas fa-file-signature text-blue-500"></i> Pendaftaran Baru
         </h1>
         <p class="text-sm text-gray-500">
-            Bidang PPTK Disnaker Kabupaten Tapin &middot; tiga langkah singkat: data diri, pilih pelatihan, lampirkan berkas.
+            Input peserta yang datang ke kantor: data diri, pilih pelatihan, unggah scan/foto berkas.
+            Petugas penerima: <b>{{ auth()->user()->name }}</b> &middot; tanggal {{ now()->translatedFormat('d F Y') }} (terisi otomatis).
         </p>
     </div>
 
     @if($errors->any())
         <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded-lg">
-            <p class="font-semibold text-red-700 mb-1"><i class="fas fa-exclamation-circle"></i> Periksa kembali isian Anda:</p>
+            <p class="font-semibold text-red-700 mb-1"><i class="fas fa-exclamation-circle"></i> Periksa kembali isian:</p>
             <ul class="text-sm text-red-600 list-disc list-inside space-y-1">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -52,14 +53,14 @@
     @if($pelatihans->isEmpty())
         <div class="card p-10 text-center text-gray-500">
             <i class="fas fa-mug-hot text-4xl text-gray-300 mb-2 block"></i>
-            <p>Belum ada pelatihan yang dibuka untuk Anda. Semua kuota penuh atau Anda sudah mendaftar di setiap angkatan aktif.</p>
-            <a href="{{ route('peserta.pendaftaran.index') }}" class="mt-2 inline-block text-blue-500 hover:underline">
-                <i class="fas fa-file-alt"></i> Lihat riwayat pendaftaran saya
+            <p>Belum ada program pelatihan yang membuka pendaftaran. Semua kuota penuh atau program sudah selesai.</p>
+            <a href="{{ route('admin.pelatihan.index') }}" class="mt-2 inline-block text-blue-500 hover:underline">
+                <i class="fas fa-chalkboard-teacher"></i> Atur program &amp; kuota
             </a>
         </div>
     @else
 
-        <form id="formPendaftaran" method="POST" action="{{ route('peserta.pendaftaran.kirim') }}" enctype="multipart/form-data" class="space-y-5">
+        <form id="formPendaftaran" method="POST" action="{{ route('pendaftaran.store') }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
 
             <div class="card p-6">
@@ -68,34 +69,34 @@
                     <i class="fas fa-id-card text-blue-500"></i> Data Diri
                 </p>
                 <p class="text-xs text-gray-500 mb-4">
-                    Isi sesuai KTP. Kelurahan, kecamatan, dan jurusan tidak perlu sekarang, bisa dilengkapi kapan saja lewat menu <b>Profil Saya</b>.
+                    Isi sesuai KTP peserta. Jika NIK sudah pernah terdaftar, data lamanya diperbarui dan tidak dibuat ganda.
                 </p>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="form-label">Nama Lengkap <span class="text-red-500">*</span></label>
                         <input type="text" name="nama_lengkap" required maxlength="100"
-                               value="{{ old('nama_lengkap', $peserta->nama_lengkap ?? auth()->user()->name) }}"
+                               value="{{ old('nama_lengkap', '') }}"
                                class="form-control @error('nama_lengkap') border-red-500 @enderror">
                         @error('nama_lengkap') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="form-label">NIK <span class="text-red-500">*</span></label>
                         <input type="text" name="nik" required maxlength="16" inputmode="numeric"
-                               value="{{ old('nik', $peserta->nik ?? '') }}"
+                               value="{{ old('nik', '') }}"
                                class="form-control @error('nik') border-red-500 @enderror" placeholder="16 digit angka">
                         @error('nik') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="form-label">Tempat Lahir <span class="text-red-500">*</span></label>
-                        <input type="text" name="tempat_lahir" required value="{{ old('tempat_lahir', $peserta->tempat_lahir ?? '') }}"
+                        <input type="text" name="tempat_lahir" required value="{{ old('tempat_lahir', '') }}"
                                class="form-control @error('tempat_lahir') border-red-500 @enderror">
                         @error('tempat_lahir') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="form-label">Tanggal Lahir <span class="text-red-500">*</span></label>
                         <input type="date" name="tanggal_lahir" required
-                               value="{{ old('tanggal_lahir', $peserta?->tanggal_lahir?->format('Y-m-d')) }}"
+                               value="{{ old('tanggal_lahir') }}"
                                class="form-control @error('tanggal_lahir') border-red-500 @enderror">
                         @error('tanggal_lahir') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -103,8 +104,8 @@
                         <label class="form-label">Jenis Kelamin <span class="text-red-500">*</span></label>
                         <select name="jenis_kelamin" required class="form-control">
                             <option value="">-- Pilih --</option>
-                            <option value="L" @selected(old('jenis_kelamin', $peserta->jenis_kelamin ?? '') === 'L')>Laki-laki</option>
-                            <option value="P" @selected(old('jenis_kelamin', $peserta->jenis_kelamin ?? '') === 'P')>Perempuan</option>
+                            <option value="L" @selected(old('jenis_kelamin') === 'L')>Laki-laki</option>
+                            <option value="P" @selected(old('jenis_kelamin') === 'P')>Perempuan</option>
                         </select>
                     </div>
                     <div>
@@ -112,23 +113,23 @@
                         <select name="pendidikan_terakhir" required class="form-control">
                             <option value="">-- Pilih --</option>
                             @foreach(['SMP', 'SMK', 'SMA', 'Diploma', 'Sarjana'] as $pend)
-                                <option value="{{ $pend }}" @selected(old('pendidikan_terakhir', $peserta->pendidikan_terakhir ?? '') === $pend)>{{ $pend }}</option>
+                                <option value="{{ $pend }}" @selected(old('pendidikan_terakhir') === $pend)>{{ $pend }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div>
                         <label class="form-label">No. HP <span class="text-red-500">*</span></label>
-                        <input type="text" name="no_hp" required value="{{ old('no_hp', $peserta->no_hp ?? '') }}"
+                        <input type="text" name="no_hp" required value="{{ old('no_hp', '') }}"
                                class="form-control @error('no_hp') border-red-500 @enderror" placeholder="08xxxxxxxxxx">
                         @error('no_hp') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="form-label">Kota / Kabupaten</label>
-                        <input type="text" name="kota" value="{{ old('kota', $peserta->kota ?? 'Tapin') }}" class="form-control">
+                        <input type="text" name="kota" value="{{ old('kota', 'Tapin') }}" class="form-control">
                     </div>
                     <div class="md:col-span-2">
                         <label class="form-label">Alamat <span class="text-red-500">*</span></label>
-                        <input type="text" name="alamat" required value="{{ old('alamat', $peserta->alamat ?? '') }}"
+                        <input type="text" name="alamat" required value="{{ old('alamat', '') }}"
                                class="form-control @error('alamat') border-red-500 @enderror" placeholder="Contoh: Jl. A. Yani Km 12, Rantau">
                         @error('alamat') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -175,10 +176,10 @@
             <div class="card p-6">
                 <p class="font-bold text-gray-800 mb-1 text-sm uppercase tracking-wide">
                     <span class="nomor-langkah inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs mr-2">3</span>
-                    <i class="fas fa-cloud-arrow-up text-blue-500"></i> Lampirkan Berkas
+                    <i class="fas fa-cloud-arrow-up text-blue-500"></i> Unggah Berkas (scan/foto)
                 </p>
                 <p class="text-xs text-gray-500 mb-1">
-                    Foto atau scan yang jelas sudah cukup, format PDF/JPG/PNG, maksimal <b>2 MB</b> per berkas.
+                    Berkas asli tetap dibawa peserta. Unggah hasil scan atau foto yang jelas, format PDF/JPG/PNG, maksimal <b>2 MB</b> per berkas.
                 </p>
                 <p id="catatanBerkas" class="text-xs font-semibold text-blue-700 mb-4"></p>
 
@@ -205,16 +206,16 @@
 
                 <p class="text-xs text-gray-500 mt-3">
                     <b>Semua berkas wajib dilampirkan.</b> Bila satu saja kosong, formulir tidak bisa dikirim.
-                    Pendaftaran yang terkirim langsung tercatat dan Anda diarahkan ke seleksi tertulis serta wawancara.
+                    Pendaftaran yang tersimpan langsung mendapat nomor pendaftaran, lalu peserta mengikuti seleksi/tes.
                     Kuota tiap kelas terbatas, hanya 16 orang.
                 </p>
                 <p id="totalUkuran" class="text-xs text-gray-500 mt-1"></p>
 
                 <div class="flex flex-wrap items-center gap-3 mt-5">
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg btn-action">
-                        <i class="fas fa-paper-plane"></i> Kirim Pendaftaran
+                        <i class="fas fa-paper-plane"></i> Simpan Pendaftaran
                     </button>
-                    <a href="{{ route('peserta.pendaftaran.index') }}"
+                    <a href="{{ route('alur.index', ['tab' => 'mendaftar']) }}"
                        class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
                 </div>
             </div>
@@ -292,7 +293,7 @@
                 form.addEventListener('submit', function (event) {
                     if (kejuruanTerpilih() === null) {
                         event.preventDefault();
-                        alert('Pilih pelatihan yang ingin diikuti lebih dulu.');
+                        alert('Pilih program pelatihan lebih dulu.');
                         return;
                     }
 

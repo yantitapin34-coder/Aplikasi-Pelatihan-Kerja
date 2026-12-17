@@ -12,10 +12,11 @@ use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\PenempatanController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PetugasController;
 
 /*
 |--------------------------------------------------------------------------
-| GUEST (belum login)
+| GUEST (belum login) - tidak ada register, akun dibuat oleh Admin
 |--------------------------------------------------------------------------
 */
 Route::middleware('guest')->group(function () {
@@ -23,21 +24,17 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 });
 
 /*
 |--------------------------------------------------------------------------
-| SUDAH LOGIN (semua role)
+| SUDAH LOGIN (Admin dan Petugas): logout dan profil akun sendiri
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/logout', [AuthController::class, 'logout'])->name('logout.get');
 
-    // Profil diri sendiri
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
     Route::get('/profil/edit', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
@@ -45,72 +42,88 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| AREA ADMIN
+| KHUSUS ADMIN: dashboard admin dan pengelolaan akun petugas
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
 
-    // 1. Master data pelatihan
+    // Kelola akun petugas (HANYA Admin)
+    Route::resource('petugas', PetugasController::class)->except(['show'])
+        ->parameters(['petugas' => 'petugas']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin dan Petugas: program & kuota, laporan, hapus data peserta
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:admin,petugas'])->prefix('admin')->name('admin.')->group(function () {
+    // Program pelatihan + kuota
     Route::resource('pelatihan', PelatihanController::class)->except(['show']);
 
-    // 2. Alur peserta: satu halaman lima tab (mendaftar -> tes -> pelatihan -> alumni -> kerja)
-    Route::get('/alur', [AlurController::class, 'index'])->name('alur.index');
-
-    // 3. Pendaftaran peserta (verifikasi berkas)
-    Route::get('/pendaftaran', fn () => redirect()->route('admin.alur.index', ['tab' => 'mendaftar']))->name('pendaftaran.index');
-    Route::get('/pendaftaran/{pendaftaran}/edit', [PendaftaranController::class, 'edit'])->name('pendaftaran.edit');
-    Route::put('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'update'])->name('pendaftaran.update');
-    Route::delete('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'destroy'])->name('pendaftaran.destroy');
-    Route::get('/pendaftaran/{pendaftaran}/berkas/{berkas}', [PendaftaranController::class, 'showBerkasAdmin'])->name('pendaftaran.berkas.show');
-
-    // 4. Hasil tes seleksi
-    Route::resource('kelulusan', KelulusanController::class)->except(['show', 'index']);
-    Route::get('/kelulusan', fn () => redirect()->route('admin.alur.index', ['tab' => 'tes']))->name('kelulusan.index');
-
-    // 5. Peserta pelatihan berjalan
-    Route::resource('peserta-pelatihan', PesertaPelatihanController::class)
-        ->parameters(['peserta-pelatihan' => 'pesertaPelatihan'])
-        ->except(['show', 'index']);
-    Route::get('/peserta-pelatihan', fn () => redirect()->route('admin.alur.index', ['tab' => 'pelatihan']))->name('peserta-pelatihan.index');
-
-    // 6. Alumni
-    Route::resource('alumni', AlumniController::class)
-        ->parameters(['alumni' => 'alumni'])
-        ->except(['show', 'index']);
-    Route::get('/alumni', fn () => redirect()->route('admin.alur.index', ['tab' => 'alumni']))->name('alumni.index');
-
-    // 7. Penempatan kerja alumni
-    Route::resource('penempatan', PenempatanController::class)->except(['show', 'index']);
-    Route::get('/penempatan', fn () => redirect()->route('admin.alur.index', ['tab' => 'kerja']))->name('penempatan.index');
-
-    // 8. Laporan lima daftar proses pelatihan
+    // Laporan
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
 
-    // Data peserta (kelola admin)
-    Route::get('/peserta', [ProfilController::class, 'indexAdmin'])->name('peserta.index');
+    // Hapus data peserta
     Route::delete('/peserta/{peserta}', [ProfilController::class, 'destroyAdmin'])->name('peserta.destroy');
 });
 
 /*
 |--------------------------------------------------------------------------
-| AREA PESERTA
+| KHUSUS PETUGAS: dashboard petugas
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:peserta'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'peserta'])->name('dashboard');
+Route::middleware(['auth', 'role:petugas'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'petugas'])->name('dashboard');
+});
 
-    // Riwayat pendaftaran milik sendiri + formulir pendaftaran satu halaman
-    Route::get('/pendaftaran', [PendaftaranController::class, 'indexPeserta'])->name('peserta.pendaftaran.index');
-    Route::get('/pendaftaran/daftar', [PendaftaranController::class, 'formulirPeserta'])->name('peserta.pendaftaran.formulir');
-    Route::post('/pendaftaran/daftar', [PendaftaranController::class, 'kirimFormulir'])->name('peserta.pendaftaran.kirim');
-    Route::delete('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'destroyPeserta'])->name('peserta.pendaftaran.destroy');
+/*
+|--------------------------------------------------------------------------
+| ALUR PESERTA: dipakai Petugas (kerja harian) dan Admin (melihat/mengelola semua data)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:admin,petugas'])->group(function () {
+    // Satu halaman lima tab (mendaftar -> tes -> pelatihan -> alumni -> kerja)
+    Route::get('/alur', [AlurController::class, 'index'])->name('alur.index');
 
-    // Berkas persyaratan: wajib lengkap saat mendaftar, halaman ini untuk melihat/mengganti
-    Route::get('/pendaftaran/{pendaftaran}/berkas', [PendaftaranController::class, 'berkasPeserta'])->name('peserta.pendaftaran.berkas');
-    Route::post('/pendaftaran/{pendaftaran}/berkas', [PendaftaranController::class, 'uploadBerkasPeserta'])->name('peserta.pendaftaran.berkas.upload');
-    Route::get('/pendaftaran/{pendaftaran}/berkas/{berkas}', [PendaftaranController::class, 'showBerkasPeserta'])->name('peserta.pendaftaran.berkas.show');
+    // Pendaftaran baru: petugas menginput peserta yang datang ke kantor
+    Route::get('/pendaftaran/baru', [PendaftaranController::class, 'create'])->name('pendaftaran.create');
+    Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.store');
+
+    // Pemeriksaan berkas / verifikasi
+    Route::get('/pendaftaran', fn () => redirect()->route('alur.index', ['tab' => 'mendaftar']))->name('pendaftaran.index');
+    Route::get('/pendaftaran/{pendaftaran}/edit', [PendaftaranController::class, 'edit'])->name('pendaftaran.edit');
+    Route::put('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'update'])->name('pendaftaran.update');
+    Route::delete('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'destroy'])->name('pendaftaran.destroy');
+    Route::get('/pendaftaran/{pendaftaran}/berkas/{berkas}', [PendaftaranController::class, 'showBerkas'])->name('pendaftaran.berkas.show');
+    Route::post('/pendaftaran/{pendaftaran}/berkas', [PendaftaranController::class, 'uploadBerkas'])->name('pendaftaran.berkas.upload');
+
+    // Hasil tes seleksi
+    Route::resource('kelulusan', KelulusanController::class)->except(['show', 'index']);
+    Route::get('/kelulusan', fn () => redirect()->route('alur.index', ['tab' => 'tes']))->name('kelulusan.index');
+
+    // Peserta pelatihan berjalan
+    Route::resource('peserta-pelatihan', PesertaPelatihanController::class)
+        ->parameters(['peserta-pelatihan' => 'pesertaPelatihan'])
+        ->except(['show', 'index']);
+    Route::get('/peserta-pelatihan', fn () => redirect()->route('alur.index', ['tab' => 'pelatihan']))->name('peserta-pelatihan.index');
+
+    // Alumni
+    Route::resource('alumni', AlumniController::class)
+        ->parameters(['alumni' => 'alumni'])
+        ->except(['show', 'index']);
+    Route::get('/alumni', fn () => redirect()->route('alur.index', ['tab' => 'alumni']))->name('alumni.index');
+
+    // Penempatan kerja alumni
+    Route::resource('penempatan', PenempatanController::class)->except(['show', 'index']);
+    Route::get('/penempatan', fn () => redirect()->route('alur.index', ['tab' => 'kerja']))->name('penempatan.index');
+
+    // Data peserta (lihat + ubah biodata)
+    Route::get('/peserta', [ProfilController::class, 'indexPeserta'])->name('peserta.index');
+    Route::get('/peserta/{peserta}/edit', [ProfilController::class, 'editPeserta'])->name('peserta.edit');
+    Route::put('/peserta/{peserta}', [ProfilController::class, 'updatePeserta'])->name('peserta.update');
 });
 
 /*

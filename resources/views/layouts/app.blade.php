@@ -19,7 +19,7 @@
                     <i class="fas fa-graduation-cap text-2xl"></i>
                     <span class="leading-tight">
                         <span class="block text-2xl font-bold tracking-wide">SIAP KERJA</span>
-                        <span class="block text-[11px] text-blue-100">Sistem Informasi Alur Pelatihan Kerja</span>
+                        <span class="block text-[11px] text-blue-100">Pengelolaan Pelatihan Kerja Disnaker</span>
                     </span>
                 </a>
                 <span class="text-sm bg-blue-500 px-3 py-1 rounded-full">
@@ -43,76 +43,67 @@
         <!-- Sidebar -->
         <aside class="w-64 bg-white shadow-lg p-4 no-print shrink-0">
             <nav class="space-y-1">
+                {{-- Dashboard sesuai role --}}
+                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.dashboard') || request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <i class="fas fa-chart-pie"></i> Dashboard
+                </a>
+
+                {{-- Pekerjaan harian: dipakai Petugas, Admin juga bisa --}}
+                <a href="{{ route('pendaftaran.create') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('pendaftaran.create') ? 'active' : '' }}">
+                    <i class="fas fa-file-circle-plus"></i> Pendaftaran Baru
+                </a>
+
+                @php
+                    $tahapAlur = [
+                        ['label' => 'Data Pendaftar & Berkas', 'ikon' => 'fa-user-plus', 'tab' => 'mendaftar', 'sunting' => 'pendaftaran.*'],
+                        ['label' => 'Hasil Tes', 'ikon' => 'fa-clipboard-check', 'tab' => 'tes', 'sunting' => 'kelulusan.*'],
+                        ['label' => 'Peserta Pelatihan', 'ikon' => 'fa-users', 'tab' => 'pelatihan', 'sunting' => 'peserta-pelatihan.*'],
+                        ['label' => 'Data Alumni', 'ikon' => 'fa-user-graduate', 'tab' => 'alumni', 'sunting' => 'alumni.*'],
+                        ['label' => 'Penempatan Kerja', 'ikon' => 'fa-briefcase', 'tab' => 'kerja', 'sunting' => 'penempatan.*'],
+                    ];
+                    $tabAktif = request()->routeIs('alur.index') ? (request()->input('tab') ?: 'mendaftar') : null;
+                @endphp
+
+                <p class="px-4 pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase">Alur Peserta</p>
+
+                @foreach($tahapAlur as $t)
+                    <a href="{{ route('alur.index', ['tab' => $t['tab']]) }}"
+                       class="block pl-7 pr-3 py-1.5 rounded-lg sidebar-menu text-sm {{ $tabAktif === $t['tab'] || request()->routeIs($t['sunting']) ? 'active' : '' }}">
+                        <i class="fas {{ $t['ikon'] }} w-5 text-center"></i> {{ $t['label'] }}
+                    </a>
+                @endforeach
+
+                <a href="{{ route('peserta.index') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('peserta.*') ? 'active' : '' }}">
+                    <i class="fas fa-address-book"></i> Data Peserta
+                </a>
+
+                {{-- Pengaturan: Kelola Petugas hanya untuk Admin --}}
+                <p class="px-4 pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase">Pengaturan</p>
+
                 @if(auth()->user()->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                        <i class="fas fa-chart-pie"></i> Dashboard
-                    </a>
-
-                    @php
-                        // Tahap alur ditampilkan langsung di sidebar supaya petugas tidak perlu
-                        // membuka-buka tab untuk tahu harus ke mana; semuanya halaman /admin/alur.
-                        $tahapAlur = [
-                            ['label' => 'Mendaftar', 'ikon' => 'fa-user-plus', 'tab' => 'mendaftar', 'sunting' => 'admin.pendaftaran.*'],
-                            ['label' => 'Lulus Tes', 'ikon' => 'fa-clipboard-check', 'tab' => 'tes', 'sunting' => 'admin.kelulusan.*'],
-                            ['label' => 'Ikut Pelatihan', 'ikon' => 'fa-users', 'tab' => 'pelatihan', 'sunting' => 'admin.peserta-pelatihan.*'],
-                            ['label' => 'Alumni', 'ikon' => 'fa-user-graduate', 'tab' => 'alumni', 'sunting' => 'admin.alumni.*'],
-                            ['label' => 'Ditempatkan Kerja', 'ikon' => 'fa-briefcase', 'tab' => 'kerja', 'sunting' => 'admin.penempatan.*'],
-                        ];
-                        $tabAktif = request()->routeIs('admin.alur.index') ? (request()->input('tab') ?: 'mendaftar') : null;
-                    @endphp
-
-                    <p class="px-4 pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase">Alur Peserta</p>
-
-                    @foreach($tahapAlur as $t)
-                        <a href="{{ route('admin.alur.index', ['tab' => $t['tab']]) }}"
-                           class="block pl-7 pr-3 py-1.5 rounded-lg sidebar-menu text-sm {{ $tabAktif === $t['tab'] || request()->routeIs($t['sunting']) ? 'active' : '' }}">
-                            <i class="fas {{ $t['ikon'] }} w-5 text-center"></i> {{ $t['label'] }}
-                        </a>
-                    @endforeach
-
-                    <a href="{{ route('admin.pelatihan.index') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.pelatihan.*') ? 'active' : '' }}">
-                        <i class="fas fa-chalkboard-teacher"></i> Data Pelatihan
-                    </a>
-
-                    <a href="{{ route('admin.laporan.index') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
-                        <i class="fas fa-file-lines"></i> Laporan
-                    </a>
-
-                    <p class="px-4 pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase">Pengaturan data</p>
-
-                    <a href="{{ route('admin.peserta.index') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.peserta.index') ? 'active' : '' }}">
-                        <i class="fas fa-address-book"></i> Data Peserta
-                    </a>
-
-                    <a href="{{ route('profil.index') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('profil.*') ? 'active' : '' }}">
-                        <i class="fas fa-user"></i> Profil Saya
-                    </a>
-                @else
-                    <a href="{{ route('dashboard') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fas fa-chart-pie"></i> Dashboard
-                    </a>
-
-                    <a href="{{ route('peserta.pendaftaran.index') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('peserta.pendaftaran.index') ? 'active' : '' }}">
-                        <i class="fas fa-file-alt"></i> Pendaftaran Saya
-                    </a>
-
-                    <a href="{{ route('peserta.pendaftaran.formulir') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('peserta.pendaftaran.formulir') ? 'active' : '' }}">
-                        <i class="fas fa-plus"></i> Daftar Pelatihan Baru
-                    </a>
-
-                    <a href="{{ route('profil.index') }}"
-                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('profil.*') ? 'active' : '' }}">
-                        <i class="fas fa-user"></i> Data Diri
+                    <a href="{{ route('admin.petugas.index') }}"
+                       class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.petugas.*') ? 'active' : '' }}">
+                        <i class="fas fa-user-shield"></i> Kelola Petugas
                     </a>
                 @endif
+
+                <a href="{{ route('admin.pelatihan.index') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.pelatihan.*') ? 'active' : '' }}">
+                    <i class="fas fa-chalkboard-teacher"></i> Program &amp; Kuota
+                </a>
+
+                <a href="{{ route('admin.laporan.index') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
+                    <i class="fas fa-file-lines"></i> Laporan
+                </a>
+
+                <a href="{{ route('profil.index') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('profil.*') ? 'active' : '' }}">
+                    <i class="fas fa-user"></i> Profil Saya
+                </a>
             </nav>
         </aside>
 

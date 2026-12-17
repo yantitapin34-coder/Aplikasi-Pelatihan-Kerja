@@ -8,15 +8,15 @@
         <h1 class="text-2xl font-bold text-gray-800">
             <i class="fas fa-address-book text-blue-500"></i> Data Peserta
         </h1>
-        <p class="text-sm text-gray-500">Biodata warga yang pernah mendaftar, dipakai ulang di setiap tahap alur.</p>
+        <p class="text-sm text-gray-500">Biodata warga yang pernah mendaftar, diinput dan diperbarui oleh petugas.</p>
     </div>
 </div>
 
 <div class="card p-4 mb-4">
-    <form method="GET" action="{{ route('admin.peserta.index') }}" class="flex flex-wrap items-end gap-3">
+    <form method="GET" action="{{ route('peserta.index') }}" class="flex flex-wrap items-end gap-3">
         <div class="flex-1 min-w-[220px]">
             <label class="form-label">Cari peserta</label>
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Nama / NIK / email">
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Nama / NIK">
         </div>
         <div class="w-44">
             <label class="form-label">Jenis Kelamin</label>
@@ -28,7 +28,7 @@
         </div>
         <div class="flex gap-2">
             <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm"><i class="fas fa-search"></i> Cari</button>
-            <a href="{{ route('admin.peserta.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">Reset</a>
+            <a href="{{ route('peserta.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm">Reset</a>
         </div>
     </form>
 </div>
@@ -69,14 +69,17 @@
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2 flex-wrap">
+                                <a href="{{ route('peserta.edit', $p->id) }}" class="text-blue-500 hover:text-blue-700 font-medium text-sm btn-action inline-flex items-center gap-1">
+                                    <i class="fas fa-pen"></i> Ubah
+                                </a>
                                 <form action="{{ route('admin.peserta.destroy', $p->id) }}" method="POST" class="inline-block">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-500 hover:text-red-700 font-medium text-sm btn-action inline-flex items-center gap-1"
-                                            onclick="return confirm('Hapus peserta {{ $p->nama_lengkap }} beserta akun loginnya? Semua riwayat ikut terhapus.')">
-                                        <i class="fas fa-trash"></i> Hapus
-                                    </button>
-                                </form>
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-500 hover:text-red-700 font-medium text-sm btn-action inline-flex items-center gap-1"
+                                                onclick="return confirm('Hapus peserta {{ $p->nama_lengkap }}? Semua riwayatnya ikut terhapus.')">
+                                            <i class="fas fa-trash"></i> Hapus
+                                        </button>
+                                    </form>
                             </div>
                         </td>
                     </tr>
@@ -97,7 +100,7 @@
 
 <div class="mt-4 text-sm text-gray-400 text-center">
     <i class="fas fa-info-circle"></i>
-    Menghapus peserta akan ikut menghapus akun login, pendaftaran, hasil tes, hingga alumni yang bersangkutan.
+    Peserta tidak memiliki akun login. Hanya Admin yang dapat menghapus data peserta, termasuk pendaftaran, hasil tes, dan alumni yang bersangkutan.
     Data dengan riwayat penempatan kerja tidak dapat dihapus.
 </div>
 @endsection

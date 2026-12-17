@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('pesertas', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
             $table->string('nik', 16)->unique();
             $table->string('nama_lengkap');
             $table->string('tempat_lahir');

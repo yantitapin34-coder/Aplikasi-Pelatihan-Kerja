@@ -6,11 +6,11 @@
 @php
     $cards = [
         ['label' => 'Data Pelatihan', 'value' => $ringkasan['pelatihan'], 'sub' => $ringkasan['pelatihan_aktif'].' aktif', 'icon' => 'fa-chalkboard-teacher', 'color' => 'bg-blue-500', 'url' => route('admin.pelatihan.index')],
-        ['label' => 'Pendaftar', 'value' => $ringkasan['mendaftar'], 'sub' => $ringkasan['belum_tes'].' belum ada hasil tes', 'icon' => 'fa-user-plus', 'color' => 'bg-yellow-500', 'url' => route('admin.alur.index', ['tab' => 'mendaftar'])],
-        ['label' => 'Lulus Tes', 'value' => $ringkasan['lulus'], 'sub' => $ringkasan['tidak_lulus'].' tidak lulus', 'icon' => 'fa-clipboard-check', 'color' => 'bg-green-500', 'url' => route('admin.alur.index', ['tab' => 'tes'])],
-        ['label' => 'Peserta Pelatihan', 'value' => $ringkasan['peserta_pelatihan'], 'sub' => $ringkasan['aktif'].' aktif, '.$ringkasan['selesai'].' selesai', 'icon' => 'fa-users', 'color' => 'bg-indigo-500', 'url' => route('admin.alur.index', ['tab' => 'pelatihan'])],
-        ['label' => 'Alumni', 'value' => $ringkasan['alumni'], 'sub' => 'bersertifikat', 'icon' => 'fa-user-graduate', 'color' => 'bg-purple-500', 'url' => route('admin.alur.index', ['tab' => 'alumni'])],
-        ['label' => 'Ditempatkan Kerja', 'value' => $ringkasan['ditempatkan'], 'sub' => 'dari '.$ringkasan['alumni'].' alumni', 'icon' => 'fa-briefcase', 'color' => 'bg-teal-500', 'url' => route('admin.alur.index', ['tab' => 'kerja'])],
+        ['label' => 'Pendaftar', 'value' => $ringkasan['mendaftar'], 'sub' => $ringkasan['belum_tes'].' belum ada hasil tes', 'icon' => 'fa-user-plus', 'color' => 'bg-yellow-500', 'url' => route('alur.index', ['tab' => 'mendaftar'])],
+        ['label' => 'Lulus Tes', 'value' => $ringkasan['lulus'], 'sub' => $ringkasan['tidak_lulus'].' tidak lulus', 'icon' => 'fa-clipboard-check', 'color' => 'bg-green-500', 'url' => route('alur.index', ['tab' => 'tes'])],
+        ['label' => 'Peserta Pelatihan', 'value' => $ringkasan['peserta_pelatihan'], 'sub' => $ringkasan['aktif'].' aktif, '.$ringkasan['selesai'].' selesai', 'icon' => 'fa-users', 'color' => 'bg-indigo-500', 'url' => route('alur.index', ['tab' => 'pelatihan'])],
+        ['label' => 'Alumni', 'value' => $ringkasan['alumni'], 'sub' => 'bersertifikat', 'icon' => 'fa-user-graduate', 'color' => 'bg-purple-500', 'url' => route('alur.index', ['tab' => 'alumni'])],
+        ['label' => 'Ditempatkan Kerja', 'value' => $ringkasan['ditempatkan'], 'sub' => 'dari '.$ringkasan['alumni'].' alumni', 'icon' => 'fa-briefcase', 'color' => 'bg-teal-500', 'url' => route('alur.index', ['tab' => 'kerja'])],
     ];
 @endphp
 
@@ -98,7 +98,7 @@
             @endforelse
         </div>
         <div class="px-5 py-3 bg-gray-50 text-right">
-            <a href="{{ route('admin.alur.index', ['tab' => 'mendaftar']) }}" class="text-sm text-blue-600 font-semibold hover:underline">
+            <a href="{{ route('alur.index', ['tab' => 'mendaftar']) }}" class="text-sm text-blue-600 font-semibold hover:underline">
                 Lihat semua <i class="fas fa-arrow-right text-xs"></i>
             </a>
         </div>
@@ -117,7 +117,7 @@
                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Alumni</th>
                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pelatihan</th>
                     <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">No. Sertifikat</th>
-                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Nilai</th>
+                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Predikat</th>
                     <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Aksi</th>
                 </tr>
             </thead>
@@ -127,9 +127,9 @@
                         <td class="px-4 py-3 font-semibold text-gray-800">{{ $a->peserta->nama_lengkap }}</td>
                         <td class="px-4 py-3 text-gray-600">{{ $a->pelatihan->nama_pelatihan }}</td>
                         <td class="px-4 py-3 text-gray-600">{{ $a->nomor_sertifikat }}</td>
-                        <td class="px-4 py-3 text-center">{{ number_format($a->nilai_akhir, 2) }}</td>
+                        <td class="px-4 py-3 text-center">{{ $a->predikat }}</td>
                         <td class="px-4 py-3 text-center">
-                            <a href="{{ route('admin.penempatan.create') }}" class="text-blue-500 hover:text-blue-700 text-sm font-medium">
+                            <a href="{{ route('penempatan.create') }}" class="text-blue-500 hover:text-blue-700 text-sm font-medium">
                                 <i class="fas fa-briefcase"></i> Tempatkan
                             </a>
                         </td>

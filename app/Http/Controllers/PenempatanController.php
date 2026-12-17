@@ -32,7 +32,7 @@ class PenempatanController extends Controller
 
         $this->sinkronkanStatusAlumni($alumni);
 
-        return redirect()->route('admin.alur.index', ['tab' => 'kerja'])
+        return redirect()->route('alur.index', ['tab' => 'kerja'])
             ->with('success', 'Penempatan '.$alumni->peserta->nama_lengkap.' di '.$penempatan->nama_perusahaan.' berhasil disimpan.');
     }
 
@@ -51,7 +51,7 @@ class PenempatanController extends Controller
 
         $this->sinkronkanStatusAlumni($penempatan->alumni);
 
-        return redirect()->route('admin.alur.index', ['tab' => 'kerja'])
+        return redirect()->route('alur.index', ['tab' => 'kerja'])
             ->with('success', 'Data penempatan berhasil diperbarui.');
     }
 
@@ -65,7 +65,7 @@ class PenempatanController extends Controller
             $this->sinkronkanStatusAlumni($alumni);
         }
 
-        return redirect()->route('admin.alur.index', ['tab' => 'kerja'])
+        return redirect()->route('alur.index', ['tab' => 'kerja'])
             ->with('success', 'Data penempatan berhasil dihapus.');
     }
 

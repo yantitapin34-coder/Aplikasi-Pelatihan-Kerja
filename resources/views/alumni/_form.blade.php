@@ -48,20 +48,13 @@
     </div>
 
     <div>
-        <label class="form-label">Nilai Akhir Pelatihan <span class="text-red-500">*</span></label>
-        <input type="number" name="nilai_akhir" min="0" max="100" step="0.01" required
-               value="{{ old('nilai_akhir', $model->nilai_akhir) }}"
-               class="form-control @error('nilai_akhir') border-red-500 @enderror" placeholder="0 - 100">
-        @error('nilai_akhir') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-    </div>
-
-    <div>
         <label class="form-label">Predikat <span class="text-red-500">*</span></label>
-        <select name="predikat" required class="form-control">
-            @foreach(['Sangat Memuaskan', 'Memuaskan', 'Cukup'] as $p)
+        <select name="predikat" required class="form-control @error('predikat') border-red-500 @enderror">
+            @foreach(['Sangat Baik', 'Baik', 'Cukup'] as $p)
                 <option value="{{ $p }}" @selected(old('predikat', $model->predikat ?? 'Cukup') === $p)>{{ $p }}</option>
             @endforeach
         </select>
+        @error('predikat') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
     </div>
 
     <div>

@@ -26,8 +26,7 @@ class AlumniController extends Controller
             'nomor_sertifikat' => 'nullable|string|max:40|unique:alumnis,nomor_sertifikat',
             'nomor_ijazah' => 'nullable|string|max:40|unique:alumnis,nomor_ijazah',
             'tanggal_lulus' => 'required|date',
-            'nilai_akhir' => 'required|numeric|min:0|max:100',
-            'predikat' => 'required|in:Sangat Memuaskan,Memuaskan,Cukup',
+            'predikat' => 'required|in:Sangat Baik,Baik,Cukup',
             'no_hp_aktif' => 'nullable|string|max:20',
             'email_aktif' => 'nullable|email|max:100',
             'alamat_domisili' => 'nullable|string',
@@ -36,7 +35,6 @@ class AlumniController extends Controller
             'peserta_pelatihan_id.required' => 'Peserta pelatihan wajib dipilih.',
             'nomor_sertifikat.unique' => 'Nomor sertifikat sudah dipakai.',
             'nomor_ijazah.unique' => 'Nomor ijazah sudah dipakai.',
-            'nilai_akhir.max' => 'Nilai akhir maksimal 100.',
         ]);
 
         $pesertaPelatihan = PesertaPelatihan::with(['pelatihan', 'peserta'])->findOrFail($validated['peserta_pelatihan_id']);
@@ -58,7 +56,6 @@ class AlumniController extends Controller
             'nomor_sertifikat' => ($validated['nomor_sertifikat'] ?? null) ?: Alumni::generateNomorSertifikat($pesertaPelatihan->pelatihan, $tahun),
             'nomor_ijazah' => $validated['nomor_ijazah'] ?? null,
             'tanggal_lulus' => $validated['tanggal_lulus'],
-            'nilai_akhir' => $validated['nilai_akhir'],
             'predikat' => $validated['predikat'],
             'tahun_lulus' => $tahun,
             'status_alumni' => $validated['status_alumni'],
@@ -67,7 +64,7 @@ class AlumniController extends Controller
             'alamat_domisili' => $validated['alamat_domisili'] ?? null,
         ]);
 
-        return redirect()->route('admin.alur.index', ['tab' => 'alumni'])
+        return redirect()->route('alur.index', ['tab' => 'alumni'])
             ->with('success', 'Alumni '.$pesertaPelatihan->peserta->nama_lengkap.' berhasil ditambahkan.');
     }
 
@@ -84,8 +81,7 @@ class AlumniController extends Controller
             'nomor_sertifikat' => 'required|string|max:40|unique:alumnis,nomor_sertifikat,'.$alumni->id,
             'nomor_ijazah' => 'nullable|string|max:40|unique:alumnis,nomor_ijazah,'.$alumni->id,
             'tanggal_lulus' => 'required|date',
-            'nilai_akhir' => 'required|numeric|min:0|max:100',
-            'predikat' => 'required|in:Sangat Memuaskan,Memuaskan,Cukup',
+            'predikat' => 'required|in:Sangat Baik,Baik,Cukup',
             'no_hp_aktif' => 'nullable|string|max:20',
             'email_aktif' => 'nullable|email|max:100',
             'alamat_domisili' => 'nullable|string',
@@ -98,7 +94,7 @@ class AlumniController extends Controller
             'tahun_lulus' => date('Y', strtotime($validated['tanggal_lulus'])),
         ]);
 
-        return redirect()->route('admin.alur.index', ['tab' => 'alumni'])
+        return redirect()->route('alur.index', ['tab' => 'alumni'])
             ->with('success', 'Data alumni berhasil diperbarui.');
     }
 
@@ -110,7 +106,7 @@ class AlumniController extends Controller
 
         $alumni->delete();
 
-        return redirect()->route('admin.alur.index', ['tab' => 'alumni'])
+        return redirect()->route('alur.index', ['tab' => 'alumni'])
             ->with('success', 'Data alumni berhasil dihapus.');
     }
 }
