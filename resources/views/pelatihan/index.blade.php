@@ -75,7 +75,7 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 text-gray-600">{{ $p->bidang }}</td>
-                        <td class="px-6 py-4 text-gray-600">{{ $p->instruktur ?? '-' }}</td>
+                        <td class="px-6 py-4 text-gray-600">{{ $p->pelatih?->nama ?? '-' }}</td>
                         <td class="px-6 py-4 text-center text-xs text-gray-600">{{ $p->periode }}</td>
                         <td class="px-6 py-4 text-center">
                             <span class="font-semibold text-gray-800">{{ $p->pendaftarans_count }}</span>

@@ -58,8 +58,8 @@
                 @php
                     $tahapAlur = [
                         ['label' => 'Data Pendaftar & Berkas', 'ikon' => 'fa-user-plus', 'tab' => 'mendaftar', 'sunting' => 'pendaftaran.*'],
-                        ['label' => 'Hasil Tes', 'ikon' => 'fa-clipboard-check', 'tab' => 'tes', 'sunting' => 'kelulusan.*'],
-                        ['label' => 'Peserta Pelatihan', 'ikon' => 'fa-users', 'tab' => 'pelatihan', 'sunting' => 'peserta-pelatihan.*'],
+                        ['label' => 'Pelatihan Kerja', 'ikon' => 'fa-users', 'tab' => 'pelatihan', 'sunting' => 'admin.kehadiran.lembar'],
+                        ['label' => 'Hasil Pelatihan', 'ikon' => 'fa-clipboard-check', 'tab' => 'hasil', 'sunting' => ['peserta-pelatihan.*', 'admin.kehadiran.show']],
                         ['label' => 'Data Alumni', 'ikon' => 'fa-user-graduate', 'tab' => 'alumni', 'sunting' => 'alumni.*'],
                         ['label' => 'Penempatan Kerja', 'ikon' => 'fa-briefcase', 'tab' => 'kerja', 'sunting' => 'penempatan.*'],
                     ];
@@ -93,6 +93,21 @@
                 <a href="{{ route('admin.pelatihan.index') }}"
                    class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.pelatihan.*') ? 'active' : '' }}">
                     <i class="fas fa-chalkboard-teacher"></i> Program &amp; Kuota
+                </a>
+
+                <a href="{{ route('admin.pelatih.index') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.pelatih.*') ? 'active' : '' }}">
+                    <i class="fas fa-person-chalkboard"></i> Data Pelatih
+                </a>
+
+                <a href="{{ route('admin.penjajakan.index') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.penjajakan.*') ? 'active' : '' }}">
+                    <i class="fas fa-building-circle-check"></i> Mitra Penempatan
+                </a>
+
+                <a href="{{ route('admin.rapat.index') }}"
+                   class="block px-4 py-2 rounded-lg sidebar-menu {{ request()->routeIs('admin.rapat.*') ? 'active' : '' }}">
+                    <i class="fas fa-handshake"></i> Rapat Penempatan
                 </a>
 
                 <a href="{{ route('admin.laporan.index') }}"

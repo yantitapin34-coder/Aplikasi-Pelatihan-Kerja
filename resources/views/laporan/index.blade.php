@@ -116,12 +116,24 @@
     @endif
 </div>
 
+@php
+    $t = $daftar[$tab];
+    $warnaStatus = function ($teks) {
+        $teks = (string) $teks;
+        if (preg_match('/^(Lulus|Selesai|Lengkap|Bekerja|Ditempatkan|Terpenempatan|Bekerja Mandiri|Kompeten)$/', $teks)) return 'bg-green-100 text-green-800';
+        if (preg_match('/^(Tidak Lulus|Keluar|Belum lengkap|Belum Kompeten)/', $teks)) return 'bg-red-100 text-red-800';
+        if (preg_match('/^(Aktif|Diproses|Proses Penempatan)$/', $teks)) return 'bg-blue-100 text-blue-800';
+        return 'bg-gray-100 text-gray-700';
+    };
+@endphp
+
 <div class="card overflow-hidden mb-6">
+    <div class="h-1.5 {{ $spek['warna'] }}"></div>
     <div class="px-5 py-3 bg-gray-50 border-b border-gray-100 flex items-center justify-between gap-3">
         <div>
             <p class="font-bold text-gray-800 text-sm">
                 <i class="fas {{ $spek['ikon'] }} text-blue-500"></i>
-                {{ $spek['judul'] }} ({{ count($daftar[$tab]) }})
+                {{ $spek['judul'] }} ({{ count($t['baris']) }})
             </p>
             <p class="text-xs text-gray-500 mt-0.5">{{ $spek['catatan'] }}</p>
         </div>
@@ -136,54 +148,30 @@
         <table class="w-full">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">No</th>
-                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
-                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Angkatan</th>
-                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kab/Kota</th>
-                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kecamatan</th>
-                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Desa/Kelurahan</th>
-                    <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jenis Sertifikasi</th>
-                    <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">Pelatihan</th>
-                    <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">Bekerja</th>
-                    <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">Kesesuaian</th>
-                    <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                    @foreach($t['kolom'] as [$nama, $rata])
+                        <th class="px-3 py-3 text-{{ $rata === 'c' ? 'center' : 'left' }} text-xs font-medium text-gray-500 uppercase">{{ $nama }}</th>
+                    @endforeach
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-200">
-                @forelse($daftar[$tab] as $i => $b)
+                @forelse($t['baris'] as $i => $baris)
                     <tr class="table-row">
                         <td class="px-3 py-3 text-center text-gray-600">{{ $i + 1 }}</td>
-                        <td class="px-3 py-3 font-medium text-gray-800">{{ $b['nama'] }}</td>
-                        <td class="px-3 py-3">
-                            <div class="flex items-center gap-2">
-                                <span class="w-8 h-8 shrink-0 rounded-lg {{ $b['warna'] }} flex items-center justify-center" title="{{ $b['angkatan'] }}">
-                                    <i class="fas {{ $b['ikon'] }}"></i>
-                                </span>
-                                <p class="text-sm text-gray-800">{{ $b['angkatan'] }}</p>
-                            </div>
-                        </td>
-                        <td class="px-3 py-3 text-sm text-gray-600">{{ $b['kota'] }}</td>
-                        <td class="px-3 py-3 text-sm text-gray-600">{{ $b['kecamatan'] }}</td>
-                        <td class="px-3 py-3 text-sm text-gray-600">{{ $b['desa'] }}</td>
-                        <td class="px-3 py-3 text-sm text-gray-800">{{ $b['sertifikasi'] }}</td>
-                        <td class="px-3 py-3 text-center">
-                            <span class="badge-status {{ $b['pelatihan'] === 'Sudah' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">{{ $b['pelatihan'] }}</span>
-                        </td>
-                        <td class="px-3 py-3 text-center">
-                            <span class="badge-status {{ $b['bekerja'] === 'Sudah' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">{{ $b['bekerja'] }}</span>
-                        </td>
-                        <td class="px-3 py-3 text-center">
-                            <span class="badge-status {{ $b['kesesuaian_badge'] }}">{{ $b['kesesuaian'] }}</span>
-                        </td>
-                        <td class="px-3 py-3 text-center">
-                            <span class="badge-status {{ $b['badge'] }}">{{ $b['status'] }}</span>
-                        </td>
+                        @foreach($baris as $j => $isi)
+                            <td class="px-3 py-3 text-sm text-gray-800 {{ $t['kolom'][$j + 1][1] === 'c' ? 'text-center' : '' }}">
+                                @if($j + 1 === $t['badge'])
+                                    <span class="badge-status {{ $warnaStatus($isi) }}">{{ $isi }}</span>
+                                @else
+                                    {{ $isi }}
+                                @endif
+                            </td>
+                        @endforeach
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="11" class="px-6 py-10 text-center text-gray-500">
+                        <td colspan="{{ count($t['kolom']) }}" class="px-6 py-10 text-center text-gray-500">
                             <i class="fas fa-folder-open text-3xl text-gray-300 mb-2 block"></i>
-                            Belum ada data pada tahap ini.
+                            {{ $t['kosong'] }}
                             @if($adaSaringan)
                                 <p class="text-sm mt-1">Coba bersihkan filter untuk melihat seluruh data.</p>
                             @endif
@@ -193,13 +181,13 @@
             </tbody>
         </table>
     </div>
-    <p class="px-5 py-3 text-xs text-gray-500 border-t border-gray-100">
-        <i class="fas fa-circle-info text-blue-500"></i>
-        Susunan kolom mengikuti dokumen "Data Laporan Kegiatan Pelatihan Kerja" Bidang PPTK.
-        Kesesuaian dibandingkan otomatis antara jabatan penempatan terakhir dan jabatan sasaran
-        kejuruan pelatihannya; peserta tanpa data penempatan diisi "-".
-    </p>
+    @if(count($t['baris']))
+        <p class="px-5 py-3 text-xs text-gray-600 border-t border-gray-100 font-medium">
+            <i class="fas fa-circle-info text-blue-500"></i> Jumlah: {{ $t['jumlah'] }}
+        </p>
+    @endif
 </div>
+
 <p class="text-xs text-gray-500 text-center mb-4">
     Laporan dibuat otomatis dari data SIAP KERJA &middot; Bidang PPTK Disnaker Kabupaten Tapin &middot;
     {{ now()->translatedFormat('d F Y') }}

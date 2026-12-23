@@ -48,16 +48,6 @@
     </div>
 
     <div>
-        <label class="form-label">Predikat <span class="text-red-500">*</span></label>
-        <select name="predikat" required class="form-control @error('predikat') border-red-500 @enderror">
-            @foreach(['Sangat Baik', 'Baik', 'Cukup'] as $p)
-                <option value="{{ $p }}" @selected(old('predikat', $model->predikat ?? 'Cukup') === $p)>{{ $p }}</option>
-            @endforeach
-        </select>
-        @error('predikat') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-    </div>
-
-    <div>
         <label class="form-label">Status Kerja Alumni <span class="text-red-500">*</span></label>
         <select name="status_alumni" required class="form-control">
             @foreach(['Belum Bekerja', 'Proses Penempatan', 'Terpenempatan', 'Bekerja Mandiri'] as $s)

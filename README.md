@@ -1,58 +1,59 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIAP KERJA
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Informasi Alur Pelatihan Kerja Berbasis Desa. Aplikasi web untuk Bidang PPTK, Dinas Tenaga Kerja dan Transmigrasi Kabupaten Tapin, dibuat dengan Laravel untuk mengelola peserta pelatihan kerja dari pendaftaran sampai penempatan kerja.
 
-## About Laravel
+Dibuat oleh Arbayanti (NPM 2310010102), Teknik Informatika, Universitas Islam Kalimantan MAB Banjarmasin, sebagai bagian dari Praktik Kerja Lapangan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Alur 5 tahap
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. **Data Pendaftar & Berkas.** Petugas memasukkan data pendaftar dan mengunggah berkas, lalu menghubungi peserta (WhatsApp, telepon, atau SMS) untuk memberi tahu jadwal. Setelah disimpan, peserta otomatis masuk ke tahap 2.
+2. **Pelatihan Kerja.** Tampil per pelatihan: jadwal harian, daftar nama peserta, dan tombol cetak lembar kehadiran untuk pelatih.
+3. **Hasil Pelatihan.** Petugas mengunggah lembar kehadiran dari pelatih, mengisi kehadiran, lalu menekan Hitung Hasil. Hadir sama dengan atau lebih dari batas minimal berarti Lulus, kurang berarti Tidak Lulus beserta keterangannya. Kelulusan hanya ditentukan oleh kehadiran.
+4. **Data Alumni.** Petugas menambahkan peserta yang Lulus sebagai alumni (nomor sertifikat dan tahun lulus). Yang Tidak Lulus tidak masuk alumni.
+5. **Penempatan Kerja.** Baris penempatan terbentuk otomatis saat alumni dibuat. Petugas mengisi perusahaan, jabatan, skema, dan status sampai Bekerja, lalu menghubungi alumni 2 kali setahun. Pendukungnya adalah menu Mitra Penempatan (perusahaan yang bersedia bekerja sama) dan Rapat Penempatan.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Aturan kehadiran
 
-## Learning Laravel
+Pertemuan berlangsung harian berturut-turut sesuai tanggal mulai dan selesai pelatihan.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Pelatihan | Lama | Minimal hadir |
+|---|---|---|
+| Sasirangan, Kecantikan dan Tata Rias, Buket Bunga | 1 minggu (7 hari) | 5 hari |
+| Dump Truck, Excavator | 1 bulan (30 hari) | 25 hari |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Untuk pelatihan 3 sampai 5 hari, minimal hadir otomatis lebih dari setengahnya. Jumlah hari dan minimal hadir dapat diubah di menu Program & Kuota.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Hak akses
 
-## Agentic Development
+Ada dua peran: **Admin** dan **Petugas**. Petugas dapat mengelola semua data. Hanya Admin yang dapat membuka Dashboard Admin dan Kelola Petugas. Peserta dan pelatih tidak memiliki akun.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Laporan PDF
 
-```bash
-composer require laravel/boost --dev
+Lima laporan berkop Dinas, sesuai urutan alur: Data Pendaftar & Berkas, Pelatihan Kerja, Hasil Pelatihan, Alumni, Penempatan Kerja. Tersedia juga satu PDF gabungan.
 
-php artisan boost:install
+## Menjalankan di komputer lokal
+
+Kebutuhan: PHP 8.3 atau lebih baru, Composer, MySQL (misalnya lewat Laragon).
+
+```
+composer install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Atur koneksi database di `.env` (`DB_DATABASE=pelatihan_kerja`), lalu:
 
-## Contributing
+```
+php artisan migrate:fresh --seed
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Alternatif: impor `database/sql/pelatihan_kerja.sql` ke MySQL, lalu jalankan `php artisan serve`.
 
-## Code of Conduct
+Akun contoh (hanya untuk uji lokal, kata sandi `123`): `ayanti@disnaker.go.id` (Admin), `petugas@disnaker.go.id` dan `petugas2@disnaker.go.id` (Petugas).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Berkas `.env` berisi kredensial lokal dan jangan diunggah ke GitHub.
 
-## Security Vulnerabilities
+## Teknologi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Laravel, Blade, Tailwind CSS (CDN), DomPDF, Font Awesome, MySQL.

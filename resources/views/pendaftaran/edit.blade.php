@@ -84,7 +84,7 @@
                 <p class="text-xs text-red-600 mt-3">
                     <i class="fas fa-triangle-exclamation"></i>
                     Berkas wajib kurang: {{ implode(', ', $pendaftaran->kekurangan_berkas) }}.
-                    Status Disetujui dikunci sampai peserta melengkapi berkasnya.
+                    Data pendaftaran belum dapat disimpan sampai peserta melengkapi berkasnya.
                 </p>
             @endunless
         </div>
@@ -117,28 +117,25 @@
                     </div>
 
                     <div>
-                        <label class="form-label">Status Verifikasi <span class="text-red-500">*</span></label>
-                        <select name="status" required class="form-control">
-                            @foreach(['Disetujui', 'Ditolak'] as $s)
-                                <option value="{{ $s }}" @selected(old('status', $pendaftaran->status) === $s)>{{ $s }}</option>
+                        <label class="form-label">Dihubungi Lewat</label>
+                        <select name="cara_dihubungi" class="form-control">
+                            @foreach(\App\Models\Pendaftaran::CARA_HUBUNGI as $c)
+                                <option value="{{ $c }}" @selected(old('cara_dihubungi', $pendaftaran->cara_dihubungi) === $c)>{{ $c }}</option>
                             @endforeach
                         </select>
-                        @error('status') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="form-label">Nomor Lain untuk Dihubungi</label>
+                        <input type="text" name="kontak_dihubungi" value="{{ old('kontak_dihubungi', $pendaftaran->kontak_dihubungi) }}" class="form-control" placeholder="Kosong = No. HP peserta">
                     </div>
 
                     <div class="md:col-span-2">
                         <label class="form-label">Catatan Admin</label>
-                        <textarea name="catatan" class="form-control" placeholder="Alasan penolakan, syarat yang harus dipenuhi, dsb.">{{ old('catatan', $pendaftaran->catatan) }}</textarea>
+                        <textarea name="catatan" class="form-control" placeholder="Catatan tambahan bila diperlukan.">{{ old('catatan', $pendaftaran->catatan) }}</textarea>
                         @error('catatan') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
-                <div class="bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 text-sm p-3 rounded-lg mt-4">
-                    <i class="fas fa-circle-info"></i>
-                    Pendaftaran dari peserta selalu membawa berkas wajib yang lengkap, sehingga status awalnya <b>Disetujui</b>.
-                    Pilih <b>Ditolak</b> bila data diri tidak sesuai, misalnya NIK tidak cocok dengan KTP.
-                    Setelah hasil tes diinput, status tidak dapat diubah lagi.
-                </div>
 
                 <div class="flex items-center gap-3 mt-6 pt-4 border-t border-gray-100">
                     <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg btn-action">
@@ -147,6 +144,37 @@
                     <a href="{{ route('pendaftaran.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2.5 rounded-lg">Batal</a>
                 </div>
             </form>
+        </div>
+
+        @php $hubungi = $pendaftaran->tautanHubungi(); @endphp
+        <div class="card p-6 mt-6" id="hubungi">
+            <p class="font-bold text-gray-800 mb-1"><i class="fas fa-phone text-blue-500"></i> Hubungi Peserta</p>
+            <p class="text-sm text-gray-500 mb-3">
+                Beri tahu peserta jadwal pelatihan lewat <b>{{ $hubungi['cara'] }}</b>
+                ke <b>{{ $pendaftaran->kontak_tujuan ?: '-' }}</b>.
+                @if($pendaftaran->sudah_dihubungi)
+                    <span class="text-green-700 font-semibold">Sudah dihubungi {{ $pendaftaran->dihubungi_pada->translatedFormat('d F Y, H:i') }}.</span>
+                @else
+                    <span class="text-yellow-700 font-semibold">Belum dihubungi.</span>
+                @endif
+            </p>
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm text-gray-700 mb-3">{{ $hubungi['pesan'] }}</div>
+            <div class="flex flex-wrap gap-2">
+                @if($hubungi['url'])
+                    <a href="{{ $hubungi['url'] }}" target="_blank" rel="noopener"
+                       class="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded-lg btn-action text-sm">
+                        <i class="{{ str_contains($hubungi['ikon'], ' ') ? $hubungi['ikon'] : 'fas '.$hubungi['ikon'] }}"></i> {{ $hubungi['cara'] === 'Telepon' ? 'Telepon' : 'Kirim '.$hubungi['cara'] }}
+                    </a>
+                @else
+                    <span class="text-sm text-gray-500">Nomor peserta belum diisi.</span>
+                @endif
+                <form method="POST" action="{{ route('pendaftaran.dihubungi', $pendaftaran->id) }}">
+                    @csrf
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg btn-action text-sm">
+                        <i class="fas fa-check"></i> Tandai Sudah Dihubungi
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

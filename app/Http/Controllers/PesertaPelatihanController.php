@@ -2,54 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\HasilTes;
 use App\Models\PesertaPelatihan;
 use Illuminate\Http\Request;
 
 class PesertaPelatihanController extends Controller
 {
-    public function create()
-    {
-        $lulusBelumMasuk = HasilTes::with(['pendaftaran.peserta', 'pendaftaran.pelatihan'])
-            ->where('status', 'Lulus')
-            ->whereDoesntHave('pesertaPelatihan')
-            ->orderByDesc('id')
-            ->get();
-
-        return view('peserta_pelatihan.create', compact('lulusBelumMasuk'));
-    }
-
-    public function store(Request $request)
-    {
-        $validated = $this->validateData($request);
-
-        $hasilTest = HasilTes::findOrFail($validated['hasil_test_id']);
-
-        if ($hasilTest->pesertaPelatihan()->exists()) {
-            return back()->withInput()->with('error', 'Peserta tersebut sudah ada dalam daftar peserta pelatihan.');
-        }
-
-        $pelatihan = $hasilTest->pendaftaran->pelatihan;
-
-        PesertaPelatihan::create([
-            'nomor_induk' => ($validated['nomor_induk'] ?? null) ?: PesertaPelatihan::generateNomorInduk($pelatihan),
-            'hasil_test_id' => $hasilTest->id,
-            'pelatihan_id' => $pelatihan->id,
-            'peserta_id' => $hasilTest->pendaftaran->peserta_id,
-            'rombel' => $validated['rombel'] ?? null,
-            'tanggal_masuk' => $validated['tanggal_masuk'],
-            'kehadiran' => $validated['kehadiran'] ?? 0,
-            'status' => $validated['status'],
-            'catatan' => $validated['catatan'] ?? null,
-        ]);
-
-        return redirect()->route('alur.index', ['tab' => 'pelatihan'])
-            ->with('success', $hasilTest->pendaftaran->peserta->nama_lengkap.' berhasil ditambahkan ke peserta pelatihan.');
-    }
-
     public function edit(PesertaPelatihan $pesertaPelatihan)
     {
-        $pesertaPelatihan->load(['peserta', 'pelatihan', 'hasilTest.pendaftaran']);
+        $pesertaPelatihan->load(['peserta', 'pelatihan', 'pendaftaran']);
 
         return view('peserta_pelatihan.edit', compact('pesertaPelatihan'));
     }
@@ -62,23 +22,33 @@ class PesertaPelatihanController extends Controller
             return back()->with('error', 'Status tidak dapat diubah karena peserta sudah menjadi alumni.');
         }
 
+        $aturan = $this->cekKelulusan($pesertaPelatihan, $validated);
+        if ($aturan) {
+            return back()->withInput()->with('error', $aturan);
+        }
+
+        // Tidak Lulus tanpa alasan: keterangan diisi otomatis dari daftar hadir dan praktik akhir
+        if ($validated['status'] === 'Tidak Lulus' && blank($validated['catatan'] ?? null)) {
+            $kurang = $pesertaPelatihan->kekurangan_lulus;
+            $validated['catatan'] = $kurang ? ucfirst(implode(' dan ', $kurang)) : 'Tidak memenuhi syarat kelulusan';
+        }
+
         $pesertaPelatihan->update([
             'nomor_induk' => ($validated['nomor_induk'] ?? null) ?: $pesertaPelatihan->nomor_induk,
             'rombel' => $validated['rombel'] ?? null,
             'tanggal_masuk' => $validated['tanggal_masuk'],
-            'kehadiran' => $validated['kehadiran'] ?? 0,
             'status' => $validated['status'],
             'catatan' => $validated['catatan'] ?? null,
         ]);
 
-        return redirect()->route('alur.index', ['tab' => 'pelatihan'])
-            ->with('success', 'Data peserta pelatihan berhasil diperbarui.');
+        return redirect()->route('alur.index', ['tab' => 'hasil'])
+            ->with('success', 'Data hasil pelatihan berhasil diperbarui.');
     }
 
     public function destroy(PesertaPelatihan $pesertaPelatihan)
     {
         if ($pesertaPelatihan->alumni()->exists()) {
-            return back()->with('error', 'Data tidak dapat dihapus karena peserta sudah terdaftar sebagai alumni.');
+            return back()->with('error', 'Data tidak dapat dihapus karena peserta sudah terdaftar sebagai alumni.'.' Hapus mulai dari tahap paling akhir: Penempatan Kerja, lalu Alumni, lalu Hasil Pelatihan, lalu Pendaftaran.');
         }
 
         $pesertaPelatihan->delete();
@@ -87,21 +57,39 @@ class PesertaPelatihanController extends Controller
             ->with('success', 'Data peserta pelatihan berhasil dihapus.');
     }
 
+    /**
+     * Lulus pelatihan (Selesai) hanya bila kehadiran dari lembar pelatih mencapai batas minimal.
+     * Peserta yang lulus ditambahkan petugas ke Data Alumni.
+     */
+    private function cekKelulusan(PesertaPelatihan $peserta, array $data): ?string
+    {
+        if ($data['status'] !== 'Selesai') {
+            return null;
+        }
+
+        $pesan = [];
+        if (!$peserta->kehadiran_memenuhi) {
+            $pesan[] = 'kehadiran baru '.$peserta->jumlah_hadir.' dari minimal '.$peserta->pelatihan->minimal_hadir.' pertemuan';
+        }
+        if (!$peserta->pelatihan->kehadiran_terverifikasi) {
+            $pesan[] = 'lembar kehadiran dari pelatih belum diunggah (tab Hasil Pelatihan)';
+        }
+
+        return $pesan ? 'Belum dapat dinyatakan lulus pelatihan: '.implode(' dan ', $pesan).'. Pilih Tidak Lulus bila memang tidak lulus.' : null;
+    }
+
     private function validateData(Request $request, ?PesertaPelatihan $pesertaPelatihan = null): array
     {
         return $request->validate([
-            'hasil_test_id' => ($pesertaPelatihan ? 'nullable' : 'required').'|exists:hasil_tests,id',
             'nomor_induk' => 'nullable|string|max:30|unique:peserta_pelatihans,nomor_induk'.($pesertaPelatihan ? ",{$pesertaPelatihan->id}" : ''),
             'rombel' => 'nullable|string|max:20',
             'tanggal_masuk' => 'required|date',
-            'kehadiran' => 'nullable|numeric|min:0|max:100',
-            'status' => 'required|in:Aktif,Selesai,Keluar',
-            'catatan' => 'nullable|string|max:500',
+            'status' => 'required|in:Aktif,Selesai,Tidak Lulus,Keluar',
+            'catatan' => 'required_if:status,Keluar|nullable|string|max:500',
         ], [
-            'hasil_test_id.required' => 'Peserta lulus tes wajib dipilih.',
             'pelatihan_id.required' => 'Pelatihan wajib dipilih.',
             'nomor_induk.unique' => 'Nomor induk sudah dipakai.',
-            'kehadiran.max' => 'Persentase kehadiran maksimal 100.',
+            'catatan.required_if' => 'Alasan wajib dicatat bila peserta Keluar.',
         ]);
     }
 }

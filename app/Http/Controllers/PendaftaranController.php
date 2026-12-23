@@ -6,6 +6,7 @@ use App\Models\Pendaftaran;
 use App\Models\PendaftaranBerkas;
 use App\Models\Pelatihan;
 use App\Models\Peserta;
+use App\Models\PesertaPelatihan;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -28,22 +29,19 @@ class PendaftaranController extends Controller
     {
         $validated = $request->validate([
             'pelatihan_id' => 'required|exists:pelatihans,id',
-            'status' => 'required|in:Disetujui,Ditolak',
+            'cara_dihubungi' => 'required|in:'.implode(',', Pendaftaran::CARA_HUBUNGI),
+            'kontak_dihubungi' => 'nullable|string|max:30',
             'catatan' => 'nullable|string|max:500',
         ], [
-            'status.required' => 'Status verifikasi wajib dipilih.',
+            'cara_dihubungi.required' => 'Cara menghubungi peserta wajib dipilih.',
         ]);
-
-        if ($pendaftaran->hasilTest()->exists() && $validated['status'] !== 'Disetujui') {
-            return back()->with('error', 'Status tidak dapat diubah karena peserta sudah memiliki hasil tes.');
-        }
 
         // Cek kelengkapan memakai kejuruan dari pelatihan hasil verifikasi admin, bukan data lama.
         $pendaftaran->fill(['pelatihan_id' => $validated['pelatihan_id']]);
         $pendaftaran->unsetRelation('pelatihan');
 
-        if ($validated['status'] === 'Disetujui' && $pendaftaran->kekurangan_berkas !== []) {
-            return back()->with('error', 'Berkas wajib belum lengkap ('.implode(', ', $pendaftaran->kekurangan_berkas).'), tidak dapat disetujui.');
+        if ($pendaftaran->kekurangan_berkas !== []) {
+            return back()->with('error', 'Berkas wajib belum lengkap ('.implode(', ', $pendaftaran->kekurangan_berkas).'), data belum dapat disimpan.');
         }
 
         $validated['catatan'] = $validated['catatan'] ?? null;
@@ -53,10 +51,21 @@ class PendaftaranController extends Controller
             ->with('success', 'Pendaftaran '.$pendaftaran->nomor_pendaftaran.' berhasil diverifikasi.');
     }
 
+    /** Petugas menandai bahwa peserta sudah diberi tahu jadwal pelatihan. */
+    public function tandaiDihubungi(Pendaftaran $pendaftaran)
+    {
+        $pendaftaran->update(['dihubungi_pada' => now()]);
+
+        return redirect()->route('pendaftaran.edit', $pendaftaran->id)
+            ->with('success', $pendaftaran->peserta->nama_lengkap.' ditandai sudah dihubungi.');
+    }
+
     public function destroy(Pendaftaran $pendaftaran)
     {
-        if ($pendaftaran->hasilTest()->exists()) {
-            return back()->with('error', 'Pendaftaran tidak dapat dihapus karena sudah memiliki data hasil tes.');
+        // Peserta masuk Pelatihan Kerja otomatis; boleh dihapus selama masih Aktif dan belum jadi alumni
+        $pp = $pendaftaran->pesertaPelatihan;
+        if ($pp && ($pp->status !== 'Aktif' || $pp->alumni()->exists())) {
+            return back()->with('error', 'Pendaftaran tidak dapat dihapus karena pelatihannya sudah dinilai atau pesertanya sudah menjadi alumni.'.' Hapus mulai dari tahap paling akhir: Penempatan Kerja, lalu Alumni, lalu Hasil Pelatihan, lalu Pendaftaran.');
         }
 
         $this->hapusSemuaBerkas($pendaftaran);
@@ -96,8 +105,12 @@ class PendaftaranController extends Controller
         $aturanDiri = Peserta::aturanDiri($peserta?->id);
 
         $dataDiri = $request->validate(
-            array_merge($aturanDiri, ['pelatihan_id' => 'required|exists:pelatihans,id']),
-            array_merge(Peserta::pesanDiri(), ['pelatihan_id.required' => 'Silakan pilih program pelatihan.'])
+            array_merge($aturanDiri, [
+                'pelatihan_id' => 'required|exists:pelatihans,id',
+                'cara_dihubungi' => 'required|in:'.implode(',', Pendaftaran::CARA_HUBUNGI),
+                'kontak_dihubungi' => 'nullable|string|max:30',
+            ]),
+            array_merge(Peserta::pesanDiri(), ['pelatihan_id.required' => 'Silakan pilih program pelatihan.', 'cara_dihubungi.required' => 'Cara menghubungi peserta wajib dipilih.'])
         );
 
         $pelatihan = Pelatihan::find($dataDiri['pelatihan_id']);
@@ -116,6 +129,7 @@ class PendaftaranController extends Controller
             return back()->withInput()->with('error', 'Peserta dengan NIK tersebut sudah terdaftar pada pelatihan ini.');
         }
 
+        $kontak = collect($dataDiri)->only(['cara_dihubungi', 'kontak_dihubungi'])->all();
         $dataDiri = collect($dataDiri)->only(array_keys($aturanDiri))->all();
 
         if ($peserta) {
@@ -131,8 +145,19 @@ class PendaftaranController extends Controller
             'petugas_id' => Auth::id(),
             'tanggal_daftar' => now()->toDateString(),
             // Berkas wajib sudah divalidasi bersama formulir.
-            'status' => 'Disetujui',
-            'catatan' => 'Berkas lengkap, peserta lolos seleksi administrasi.',
+            'cara_dihubungi' => $kontak['cara_dihubungi'],
+            'kontak_dihubungi' => $kontak['kontak_dihubungi'] ?? null,
+            'catatan' => 'Berkas lengkap.',
+        ]);
+
+        // Semua pendaftar otomatis masuk daftar Pelatihan Kerja
+        PesertaPelatihan::create([
+            'nomor_induk' => PesertaPelatihan::generateNomorInduk($pelatihan),
+            'pendaftaran_id' => $pendaftaran->id,
+            'pelatihan_id' => $pelatihan->id,
+            'peserta_id' => $peserta->id,
+            'tanggal_masuk' => $pelatihan->tanggal_mulai->toDateString(),
+            'status' => 'Aktif',
         ]);
 
         foreach ((array) $request->file('berkas') as $kode => $file) {
@@ -142,7 +167,7 @@ class PendaftaranController extends Controller
         }
 
         return redirect()->route('alur.index', ['tab' => 'mendaftar'])
-            ->with('success', 'Pendaftaran '.$pendaftaran->nomor_pendaftaran.' atas nama '.$peserta->nama_lengkap.' berhasil disimpan.');
+            ->with('success', 'Pendaftaran '.$pendaftaran->nomor_pendaftaran.' atas nama '.$peserta->nama_lengkap.' berhasil disimpan dan otomatis masuk Pelatihan Kerja.');
     }
 
     public function uploadBerkas(Request $request, Pendaftaran $pendaftaran)

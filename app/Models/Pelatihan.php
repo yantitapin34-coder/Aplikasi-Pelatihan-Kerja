@@ -5,10 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'kode_pelatihan', 'nama_pelatihan', 'kejuruan', 'bidang', 'instruktur', 'jam_pelatihan', 'kuota',
+    'kode_pelatihan', 'nama_pelatihan', 'kejuruan', 'bidang', 'pelatih_id', 'jam_pelatihan', 'kuota',
+    'jumlah_pertemuan', 'minimal_hadir', 'rekap_pelatih', 'rekap_diunggah_pada', 'rekap_diunggah_oleh',
     'tanggal_mulai', 'tanggal_selesai', 'lokasi', 'deskripsi', 'status',
 ])]
 class Pelatihan extends Model
@@ -110,7 +112,67 @@ class Pelatihan extends Model
             'tanggal_selesai' => 'date',
             'jam_pelatihan' => 'integer',
             'kuota' => 'integer',
+            'jumlah_pertemuan' => 'integer',
+            'minimal_hadir' => 'integer',
+            'rekap_diunggah_pada' => 'datetime',
         ];
+    }
+
+    /** Lembar hasil dari pelatih sudah diunggah (dasar menghitung kehadiran dan menilai). */
+    public function getKehadiranTerverifikasiAttribute(): bool
+    {
+        return !empty($this->rekap_pelatih);
+    }
+
+    public function pelatih(): BelongsTo
+    {
+        return $this->belongsTo(Pelatih::class, 'pelatih_id');
+    }
+
+    public function pertemuans(): HasMany
+    {
+        return $this->hasMany(Pertemuan::class)->orderBy('nomor');
+    }
+
+    /**
+     * Samakan jumlah pertemuan dengan isian program. Pertemuan baru dijadwalkan
+     * setiap hari berturut-turut sejak tanggal mulai, pertemuan berlebih dihapus dari belakang.
+     */
+    /**
+     * Batas minimal hadir otomatis dari jumlah hari pelatihan:
+     * 3 sampai 5 hari = lebih dari setengahnya, sekitar 1 minggu = 5 hari, sekitar 1 bulan (30 hari) = 25 hari.
+     */
+    public static function minimalOtomatis(int $hari): int
+    {
+        if ($hari <= 1) {
+            return 1;
+        }
+        if ($hari <= 5) {
+            return intdiv($hari, 2) + 1;
+        }
+        if ($hari <= 7) {
+            return 5;
+        }
+
+        return min($hari, (int) ceil($hari * 25 / 30));
+    }
+
+    public function sinkronPertemuan(): void
+    {
+        $jumlah = max(1, (int) $this->jumlah_pertemuan);
+        $ada = $this->pertemuans()->get()->keyBy('nomor');
+
+        for ($nomor = 1; $nomor <= $jumlah; $nomor++) {
+            if (!$ada->has($nomor)) {
+                $this->pertemuans()->create([
+                    'nomor' => $nomor,
+                    // pelatihan berlangsung berturut-turut, satu pertemuan per hari
+                    'tanggal' => $this->tanggal_mulai->copy()->addDays($nomor - 1)->toDateString(),
+                ]);
+            }
+        }
+
+        $this->pertemuans()->where('nomor', '>', $jumlah)->delete();
     }
 
     public function pendaftarans(): HasMany
@@ -135,9 +197,7 @@ class Pelatihan extends Model
 
     public function getSisaQuotaAttribute(): int
     {
-        $disetujui = $this->pendaftarans()->where('status', 'Disetujui')->count();
-
-        return max(0, $this->kuota - $disetujui);
+        return max(0, $this->kuota - $this->pendaftarans()->count());
     }
 
     public function getKejuruanLabelAttribute(): string

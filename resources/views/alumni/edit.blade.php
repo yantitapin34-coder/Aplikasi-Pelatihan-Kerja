@@ -37,9 +37,9 @@
             <p class="font-bold text-gray-800 mb-3"><i class="fas fa-history text-blue-500"></i> Riwayat Penempatan</p>
             @forelse($alumni->penempatans as $tp)
                 <div class="border-l-4 {{ $tp->status === 'Bekerja' ? 'border-green-500' : 'border-gray-300' }} pl-3 mb-3">
-                    <p class="text-sm font-semibold text-gray-800">{{ $tp->nama_perusahaan }}</p>
-                    <p class="text-xs text-gray-500">{{ $tp->jabatan }} · {{ $tp->skema }}</p>
-                    <p class="text-xs text-gray-500">{{ $tp->tanggal_penempatan->translatedFormat('d M Y') }}</p>
+                    <p class="text-sm font-semibold text-gray-800">{{ $tp->nama_perusahaan ?: 'Belum ada perusahaan' }}</p>
+                    <p class="text-xs text-gray-500">{{ $tp->jabatan ?: '-' }} · {{ $tp->skema ?: '-' }}</p>
+                    <p class="text-xs text-gray-500">{{ $tp->tanggal_penempatan?->translatedFormat('d M Y') ?? '-' }}</p>
                     <span class="badge-status {{ $tp->status_badge }}">{{ $tp->status }}</span>
                 </div>
             @empty
@@ -53,9 +53,9 @@
         <div class="card p-5">
             <p class="font-bold text-gray-800 mb-3"><i class="fas fa-route text-blue-500"></i> Alur Data</p>
             <ol class="text-sm text-gray-600 space-y-2 list-decimal list-inside">
-                <li>Pendaftaran: {{ $alumni->pesertaPelatihan->hasilTest->pendaftaran->nomor_pendaftaran }}</li>
-                <li>Hasil tes: {{ $alumni->pesertaPelatihan->hasilTest->nomor_ujian }} ({{ $alumni->pesertaPelatihan->hasilTest->status }})</li>
-                <li>Peserta pelatihan: {{ $alumni->pesertaPelatihan->nomor_induk }} ({{ $alumni->pesertaPelatihan->status }})</li>
+                <li>Pendaftaran: {{ $alumni->pesertaPelatihan->pendaftaran->nomor_pendaftaran }}</li>
+                <li>Pelatihan kerja: {{ $alumni->pesertaPelatihan->nomor_induk }}</li>
+                <li>Hasil pelatihan: Lulus ({{ $alumni->pesertaPelatihan->ringkasan_hadir }})</li>
                 <li>Alumni: {{ $alumni->nomor_sertifikat }}</li>
                 <li>Penempatan: {{ $alumni->penempatans->count() }} data</li>
             </ol>

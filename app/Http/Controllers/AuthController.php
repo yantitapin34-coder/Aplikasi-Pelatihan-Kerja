@@ -7,10 +7,13 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
+        // Membuka halaman login saat masih tercatat login: sesi lama diakhiri, lalu form login ditampilkan.
         if (Auth::check()) {
-            return $this->redirectByRole();
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
 
         return view('auth.login');

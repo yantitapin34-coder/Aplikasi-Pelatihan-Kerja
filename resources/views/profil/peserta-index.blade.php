@@ -8,7 +8,7 @@
         <h1 class="text-2xl font-bold text-gray-800">
             <i class="fas fa-address-book text-blue-500"></i> Data Peserta
         </h1>
-        <p class="text-sm text-gray-500">Biodata warga yang pernah mendaftar, diinput dan diperbarui oleh petugas.</p>
+        <p class="text-sm text-gray-500">Biodata terisi otomatis dari menu Pendaftaran Baru, jadi tidak ada tombol tambah di sini. Halaman ini untuk melihat dan memperbaiki biodata.</p>
     </div>
 </div>
 
@@ -100,7 +100,7 @@
 
 <div class="mt-4 text-sm text-gray-400 text-center">
     <i class="fas fa-info-circle"></i>
-    Peserta tidak memiliki akun login. Hanya Admin yang dapat menghapus data peserta, termasuk pendaftaran, hasil tes, dan alumni yang bersangkutan.
+    Peserta tidak memiliki akun login. Hanya Admin yang dapat menghapus data peserta, termasuk pendaftaran, data pelatihan, dan alumni yang bersangkutan.
     Data dengan riwayat penempatan kerja tidak dapat dihapus.
 </div>
 @endsection

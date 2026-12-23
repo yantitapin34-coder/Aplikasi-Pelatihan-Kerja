@@ -59,7 +59,7 @@
             <ul class="text-sm text-gray-600 space-y-2">
                 <li><i class="fas fa-check text-green-500"></i> Menerima peserta dan menginput pendaftaran</li>
                 <li><i class="fas fa-check text-green-500"></i> Memeriksa kelengkapan berkas</li>
-                <li><i class="fas fa-check text-green-500"></i> Mengisi hasil tes dan menetapkan kelulusan</li>
+                <li><i class="fas fa-check text-green-500"></i> Menilai hasil pelatihan dan menetapkan kelulusan</li>
                 <li><i class="fas fa-check text-green-500"></i> Memperbarui data peserta pelatihan, alumni, dan penempatan kerja</li>
                 <li><i class="fas fa-check text-green-500"></i> Mengatur program pelatihan dan kuota</li>
                 <li><i class="fas fa-check text-green-500"></i> Melihat dan mengunduh laporan</li>

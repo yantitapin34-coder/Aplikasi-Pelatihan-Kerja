@@ -91,7 +91,7 @@ class ProfilController extends Controller
     public function destroyAdmin(Peserta $peserta)
     {
         if ($peserta->penempatans()->exists()) {
-            return back()->with('error', 'Peserta tidak dapat dihapus karena memiliki riwayat penempatan kerja.');
+            return back()->with('error', 'Peserta tidak dapat dihapus karena memiliki riwayat penempatan kerja.'.' Hapus mulai dari tahap paling akhir: Penempatan Kerja, lalu Alumni, lalu Hasil Pelatihan, lalu Pendaftaran.');
         }
 
         $peserta->delete();

@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'nomor_penempatan', 'alumni_id', 'peserta_id', 'nama_perusahaan', 'jabatan',
-    'lokasi_kerja', 'tanggal_penempatan', 'tanggal_akhir_kontrak', 'skema', 'status',
+    'nomor_penempatan', 'alumni_id', 'peserta_id', 'nama_perusahaan', 'alamat_perusahaan', 'kontak_perusahaan', 'lowongan', 'jabatan',
+    'lokasi_kerja', 'tanggal_penempatan', 'tanggal_akhir_kontrak', 'skema', 'status', 'sumber_informasi',
     'penanggung_jawab', 'catatan',
 ])]
 class Penempatan extends Model
@@ -31,6 +31,8 @@ class Penempatan extends Model
         return $this->belongsTo(Alumni::class);
     }
 
+    public const SUMBER = ['Rujukan Dinas', 'Konfirmasi Perusahaan', 'Laporan Alumni'];
+
     public function peserta(): BelongsTo
     {
         return $this->belongsTo(Peserta::class);
@@ -39,6 +41,7 @@ class Penempatan extends Model
     public function getStatusBadgeAttribute(): string
     {
         return match ($this->status) {
+            'Belum Bekerja' => 'bg-gray-100 text-gray-700',
             'Diproses' => 'bg-yellow-100 text-yellow-800',
             'Ditempatkan' => 'bg-blue-100 text-blue-800',
             'Bekerja' => 'bg-green-100 text-green-800',
@@ -95,7 +98,7 @@ class Penempatan extends Model
 
     public static function generateNomor(): string
     {
-        $urut = (static::count() + 1);
+        $urut = ((int) static::max('id') + 1);
 
         return 'TP-'.now()->format('Y').'-'.str_pad((string) $urut, 4, '0', STR_PAD_LEFT);
     }

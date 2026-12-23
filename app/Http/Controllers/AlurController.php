@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alumni;
-use App\Models\HasilTes;
 use App\Models\Pelatihan;
 use App\Models\Penempatan;
 use App\Models\Pendaftaran;
@@ -12,8 +11,8 @@ use App\Models\PesertaPelatihan;
 use Illuminate\Http\Request;
 
 /**
- * Satu halaman untuk seluruh alur peserta: mendaftar -> lulus tes -> ikut pelatihan
- * -> alumni -> ditempatkan kerja. Tiap tab memakai kolom tabel yang sama supaya
+ * Satu halaman untuk seluruh alur peserta: data pendaftar dan berkas -> pelatihan kerja
+ * -> hasil pelatihan -> alumni -> penempatan kerja. Tiap tab memakai kolom tabel yang sama supaya
  * petugas cukup menghafal satu bentuk daftar.
  */
 class AlurController extends Controller
@@ -28,7 +27,13 @@ class AlurController extends Controller
         $pelatihanId = $request->input('pelatihan_id') ? (int) $request->input('pelatihan_id') : null;
         $berkas = in_array($request->input('berkas'), ['lengkap', 'belum-lengkap'], true) ? $request->input('berkas') : null;
 
+        $perPelatihan = in_array($tab, ['pelatihan', 'hasil'], true);
+        $kelompok = $perPelatihan ? $this->kelompokPelatihan($tab, $cari, $pelatihanId) : collect();
+
         $query = $spec['model']::with($spec['with']);
+        if (isset($spec['dasar'])) {
+            $spec['dasar']($query);
+        }
 
         if ($cari !== '') {
             $query->whereHas($spec['jalur_peserta'], function ($q) use ($cari) {
@@ -45,15 +50,24 @@ class AlurController extends Controller
             $this->saringBerkasLengkap($query, $berkas === 'lengkap');
         }
 
-        $baris = $query
-            ->orderByDesc($spec['urut'])
-            ->orderByDesc('id')
-            ->paginate(15)
-            ->withQueryString()
-            ->through($spec['baris']);
+        $baris = $perPelatihan
+            ? null
+            : $query
+                ->orderByDesc($spec['urut'])
+                ->orderByDesc('id')
+                ->paginate(15)
+                ->withQueryString()
+                ->through($spec['baris']);
 
         $jumlahTab = collect($tabs)
-            ->map(fn ($s) => $s['model']::count())
+            ->map(function ($s) {
+                $q = $s['model']::query();
+                if (isset($s['dasar'])) {
+                    $s['dasar']($q);
+                }
+
+                return $q->count();
+            })
             ->all();
 
         return view('alur.index', [
@@ -61,6 +75,7 @@ class AlurController extends Controller
             'tab' => $tab,
             'spec' => $spec,
             'baris' => $baris,
+            'kelompok' => $kelompok,
             'jumlahTab' => $jumlahTab,
             'cari' => $cari,
             'pelatihanId' => $pelatihanId,
@@ -69,17 +84,45 @@ class AlurController extends Controller
         ]);
     }
 
+    /**
+     * Tab Pelatihan Kerja dan Hasil Pelatihan ditampilkan per pelatihan: jadwal, daftar nama,
+     * lembar kehadiran untuk pelatih, dan hasil dari lembar itu.
+     */
+    private function kelompokPelatihan(string $tab, string $cari, ?int $pelatihanId)
+    {
+        $status = $tab === 'pelatihan' ? ['Aktif'] : null;
+
+        $pelatihans = Pelatihan::with('pelatih')
+            ->whereHas('pesertaPelatihans', fn ($q) => $status ? $q->whereIn('status', $status) : $q)
+            ->when($pelatihanId, fn ($q) => $q->where('id', $pelatihanId))
+            ->orderByDesc('tanggal_mulai')
+            ->get();
+
+        return $pelatihans->map(function (Pelatihan $p) use ($status, $cari) {
+            $p->sinkronPertemuan();
+            $p->load('pertemuans');
+            $p->peserta_daftar = $p->pesertaPelatihans()
+                ->with(['peserta', 'alumni'])
+                ->when($status, fn ($q) => $q->whereIn('status', $status))
+                ->when($cari !== '', fn ($q) => $q->whereHas('peserta', fn ($x) => $x->where('nama_lengkap', 'like', "%{$cari}%")->orWhere('nik', 'like', "%{$cari}%")))
+                ->orderBy('nomor_induk')
+                ->get();
+
+            return $p;
+        })->filter(fn ($p) => $p->peserta_daftar->isNotEmpty())->values();
+    }
+
     private function tabs(): array
     {
         return [
             'mendaftar' => [
-                'label' => 'Mendaftar',
+                'label' => 'Data Pendaftar & Berkas',
                 'ikon' => 'fa-user-plus',
                 'warna' => 'bg-yellow-500',
-                'judul' => 'Peserta yang mendaftar pelatihan',
-                'catatan' => 'Petugas memeriksa kelengkapan berkas persyaratan, lalu menyetujui atau menolak pendaftaran.',
+                'judul' => 'Data pendaftar dan berkas',
+                'catatan' => 'Petugas memeriksa berkas, lalu menghubungi peserta untuk memberi tahu jadwal pelatihan.',
                 'model' => Pendaftaran::class,
-                'with' => ['peserta', 'pelatihan', 'berkas', 'hasilTest'],
+                'with' => ['peserta', 'pelatihan', 'berkas', 'pesertaPelatihan'],
                 'jalur_peserta' => 'peserta',
                 'jalur_pelatihan' => 'pelatihan',
                 'urut' => 'tanggal_daftar',
@@ -91,78 +134,62 @@ class AlurController extends Controller
                     $d->peserta,
                     $d->pelatihan,
                     $d->nomor_pendaftaran,
-                    $d->status,
-                    $d->status_badge,
-                    $d->kekurangan_berkas === []
-                        ? ($d->hasilTest ? 'Hasil tes: '.$d->hasilTest->status : 'Berkas lengkap, belum dites')
-                        : 'Berkas kurang: '.implode(', ', $d->kekurangan_berkas),
+                    '',
+                    '',
+                    ($d->kekurangan_berkas === []
+                        ? 'Berkas lengkap'
+                        : 'Berkas kurang: '.implode(', ', $d->kekurangan_berkas))
+                        .' · '.($d->sudah_dihubungi
+                            ? 'sudah dihubungi '.$d->dihubungi_pada->format('d/m/Y').' ('.$d->cara_dihubungi.')'
+                            : 'belum dihubungi ('.$d->cara_dihubungi.')'),
                     $this->aksi('Verifikasi berkas', 'fa-check-double', route('pendaftaran.edit', $d->id)),
                     'Hapus pendaftaran '.$d->nomor_pendaftaran.'?'
-                ),
-            ],
-            'tes' => [
-                'label' => 'Lulus Tes',
-                'ikon' => 'fa-clipboard-check',
-                'warna' => 'bg-green-500',
-                'judul' => 'Hasil tes seleksi',
-                'catatan' => 'Peserta yang lulus tes otomatis muncul di tab Pelatihan sebagai calon peserta.',
-                'model' => HasilTes::class,
-                'with' => ['pendaftaran.peserta', 'pendaftaran.pelatihan'],
-                'jalur_peserta' => 'pendaftaran.peserta',
-                'jalur_pelatihan' => 'pendaftaran.pelatihan',
-                'urut' => 'tanggal_ujian',
-                'tambah' => ['label' => 'Input hasil tes', 'url' => route('kelulusan.create'), 'ikon' => 'fa-plus'],
-                'hapus' => 'kelulusan.destroy',
-                'baris' => fn ($h) => $this->baku(
-                    $h,
-                    $h->pendaftaran->peserta,
-                    $h->pendaftaran->pelatihan,
-                    'No. ujian '.$h->nomor_ujian,
-                    $h->status,
-                    $h->status_badge,
-                    'Penilaian '.$h->penilaian,
-                    $this->aksi('Ubah nilai', 'fa-pen', route('kelulusan.edit', $h->id)),
-                    'Hapus hasil tes '.$h->nomor_ujian.'?'
-                ),
+                ) + ['tambahan' => [$this->aksi('Hubungi', 'fa-phone', route('pendaftaran.edit', $d->id).'#hubungi')]],
             ],
             'pelatihan' => [
-                'label' => 'Ikut Pelatihan',
+                'label' => 'Pelatihan Kerja',
                 'ikon' => 'fa-users',
                 'warna' => 'bg-indigo-500',
-                'judul' => 'Peserta yang berjalan di pelatihan',
-                'catatan' => 'Peserta selesai akan diangkat menjadi alumni beserta sertifikatnya.',
+                'judul' => 'Jadwal, nama peserta, dan lembar kehadiran',
+                'catatan' => 'Semua pendaftar otomatis masuk di sini. Cetak lembar kehadiran untuk pelatih, lalu unggah lembar yang sudah diisi di tab Hasil Pelatihan. Satu orang yang ikut dua pelatihan tampil dua kali, karena yang dihitung per pendaftaran.',
                 'model' => PesertaPelatihan::class,
-                'with' => ['peserta', 'pelatihan', 'alumni'],
+                'with' => ['peserta', 'pelatihan'],
+                'dasar' => fn ($q) => $q->where('status', 'Aktif'),
                 'jalur_peserta' => 'peserta',
                 'jalur_pelatihan' => 'pelatihan',
                 'urut' => 'tanggal_masuk',
-                'tambah' => ['label' => 'Daftarkan ke angkatan', 'url' => route('peserta-pelatihan.create'), 'ikon' => 'fa-plus'],
+                'tambah' => null,
                 'hapus' => 'peserta-pelatihan.destroy',
-                'baris' => fn ($pp) => $this->baku(
-                    $pp,
-                    $pp->peserta,
-                    $pp->pelatihan,
-                    'Induk '.$pp->nomor_induk,
-                    $pp->status,
-                    $pp->status_badge,
-                    $pp->alumni ? 'Sudah alumni: '.$pp->alumni->nomor_sertifikat
-                        : 'Kehadiran '.($pp->kehadiran === null ? '-' : number_format((float) $pp->kehadiran, 1, ',', '.').'%'),
-                    $this->aksi('Ubah data peserta', 'fa-pen', route('peserta-pelatihan.edit', $pp->id)),
-                    'Hapus '.$pp->peserta->nama_lengkap.' dari daftar peserta pelatihan?'
-                ),
+                'baris' => fn ($pp) => [],
+            ],
+            'hasil' => [
+                'label' => 'Hasil Pelatihan',
+                'ikon' => 'fa-clipboard-check',
+                'warna' => 'bg-green-500',
+                'judul' => 'Hasil dari lembar kehadiran pelatih',
+                'catatan' => 'Unggah lembar yang sudah diisi pelatih. Lulus bila hadir mencapai batas minimal, selain itu Tidak Lulus beserta keterangannya. Satu orang yang ikut dua pelatihan tampil dua kali, karena yang dihitung per pendaftaran.',
+                'model' => PesertaPelatihan::class,
+                'with' => ['peserta', 'pelatihan'],
+                'dasar' => fn ($q) => $q->whereIn('status', ['Selesai', 'Tidak Lulus', 'Keluar']),
+                'jalur_peserta' => 'peserta',
+                'jalur_pelatihan' => 'pelatihan',
+                'urut' => 'tanggal_masuk',
+                'tambah' => null,
+                'hapus' => 'peserta-pelatihan.destroy',
+                'baris' => fn ($pp) => [],
             ],
             'alumni' => [
-                'label' => 'Alumni',
+                'label' => 'Data Alumni',
                 'ikon' => 'fa-user-graduate',
                 'warna' => 'bg-purple-500',
                 'judul' => 'Alumni bersertifikat',
-                'catatan' => 'Alumni yang belum bekerja menjadi sasaran penempatan kerja.',
+                'catatan' => 'Petugas menambahkan peserta yang Lulus ke sini. Tidak ada data Tidak Lulus. Hanya alumni yang dapat ditempatkan kerja.',
                 'model' => Alumni::class,
                 'with' => ['peserta', 'pelatihan', 'penempatans'],
                 'jalur_peserta' => 'peserta',
                 'jalur_pelatihan' => 'pelatihan',
                 'urut' => 'tanggal_lulus',
-                'tambah' => ['label' => 'Buat data alumni', 'url' => route('alumni.create'), 'ikon' => 'fa-plus'],
+                'tambah' => ['label' => 'Tambah alumni dari yang lulus', 'url' => route('alumni.create'), 'ikon' => 'fa-plus'],
                 'hapus' => 'alumni.destroy',
                 'baris' => fn ($a) => $this->baku(
                     $a,
@@ -171,22 +198,22 @@ class AlurController extends Controller
                     'Sertifikat '.$a->nomor_sertifikat,
                     $a->status_alumni,
                     $a->status_badge,
-                    'Predikat '.$a->predikat,
+                    $a->sudahDihubungiSemesterIni() ? 'Sudah dihubungi semester ini' : 'Belum dihubungi semester ini',
                     $this->aksi('Ubah data alumni', 'fa-pen', route('alumni.edit', $a->id)),
                     'Hapus data alumni '.$a->peserta->nama_lengkap.'?'
-                ),
+                ) + ($a->penempatans->first() ? ['tambahan' => [$this->aksi('Hubungi', 'fa-comments', route('penempatan.edit', $a->penempatans->first()->id).'#riwayat')]] : []),
             ],
             'kerja' => [
-                'label' => 'Ditempatkan Kerja',
+                'label' => 'Penempatan Kerja',
                 'ikon' => 'fa-briefcase',
                 'warna' => 'bg-teal-500',
                 'judul' => 'Alumni yang ditempatkan kerja',
-                'catatan' => 'Catatan perusahaan, jabatan, dan skema penempatan alumni.',
+                'catatan' => 'Baris muncul otomatis begitu seseorang ditambahkan sebagai alumni. Petugas mengisi perusahaan, jabatan, dan skema, lalu mengubah status sampai Bekerja, dan menghubungi alumni 2 kali setahun.',
                 'model' => Penempatan::class,
-                'with' => ['peserta', 'alumni.pelatihan'],
+                'with' => ['peserta', 'alumni.pelatihan', 'alumni.tindakLanjuts'],
                 'jalur_peserta' => 'peserta',
                 'jalur_pelatihan' => 'alumni.pelatihan',
-                'urut' => 'tanggal_penempatan',
+                'urut' => 'id',
                 'tambah' => ['label' => 'Catat penempatan', 'url' => route('penempatan.create'), 'ikon' => 'fa-plus'],
                 'hapus' => 'penempatan.destroy',
                 'baris' => fn ($tp) => $this->baku(
@@ -196,7 +223,9 @@ class AlurController extends Controller
                     'Penempatan '.$tp->nomor_penempatan,
                     $tp->status,
                     $tp->status_badge,
-                    $tp->nama_perusahaan.' · '.$tp->jabatan,
+                    $tp->status === 'Belum Bekerja'
+                        ? 'Belum bekerja · '.($tp->alumni?->sudahDihubungiSemesterIni() ? 'sudah dihubungi semester ini' : 'belum dihubungi semester ini')
+                        : $tp->nama_perusahaan.' · '.$tp->jabatan.' · Info: '.($tp->sumber_informasi ?: '-'),
                     $this->aksi('Ubah penempatan', 'fa-pen', route('penempatan.edit', $tp->id)),
                     'Hapus catatan penempatan '.$tp->peserta->nama_lengkap.'?'
                 ),

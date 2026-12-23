@@ -39,8 +39,36 @@
     </div>
 
     <div>
-        <label class="form-label">Instruktur / Fasilitator</label>
-        <input type="text" name="instruktur" value="{{ old('instruktur', $pelatihan->instruktur ?? '') }}" class="form-control">
+        <label class="form-label">Pelatih</label>
+        <select name="pelatih_id" class="form-control @error('pelatih_id') border-red-500 @enderror">
+            <option value="">-- Pilih pelatih --</option>
+            @foreach($pelatihs as $pl)
+                <option value="{{ $pl->id }}" @selected((string) old('pelatih_id', $pelatihan->pelatih_id ?? '') === (string) $pl->id)>
+                    {{ $pl->nama }} · {{ $pl->bidang_keahlian }} ({{ $pl->asal }})
+                </option>
+            @endforeach
+        </select>
+        <p class="text-xs text-gray-500 mt-1">
+            Belum ada di daftar? Tambahkan dulu di menu <a href="{{ route('admin.pelatih.create') }}" class="text-blue-600 hover:underline">Data Pelatih</a>.
+        </p>
+    </div>
+
+    <div>
+        <label class="form-label">Jumlah Hari Pertemuan</label>
+        <input type="number" name="jumlah_pertemuan" min="1" max="60" placeholder="Otomatis"
+               value="{{ old('jumlah_pertemuan', $pelatihan->jumlah_pertemuan ?? '') }}"
+               class="form-control @error('jumlah_pertemuan') border-red-500 @enderror">
+        <p class="text-xs text-gray-500 mt-1">Kosongkan agar otomatis dari tanggal mulai sampai selesai (satu pertemuan per hari).</p>
+        @error('jumlah_pertemuan') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+    </div>
+
+    <div>
+        <label class="form-label">Batas Minimal Hadir</label>
+        <input type="number" name="minimal_hadir" min="1" max="60" placeholder="Otomatis"
+               value="{{ old('minimal_hadir', $pelatihan->minimal_hadir ?? '') }}"
+               class="form-control @error('minimal_hadir') border-red-500 @enderror">
+        <p class="text-xs text-gray-500 mt-1">Kosongkan agar otomatis: 3-5 hari lebih dari setengah, 1 minggu 5 hari, 1 bulan 25 hari.</p>
+        @error('minimal_hadir') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
     </div>
 
     <div>

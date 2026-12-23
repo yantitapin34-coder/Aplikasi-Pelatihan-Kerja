@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alumni;
-use App\Models\HasilTes;
 use App\Models\Pendaftaran;
 use App\Models\Pelatihan;
 use App\Models\Penempatan;
@@ -20,9 +19,9 @@ class DashboardController extends Controller
             'pelatihan_aktif' => Pelatihan::whereIn('status', ['Rencana', 'Pelaksanaan'])->count(),
             'peserta' => Peserta::count(),
             'mendaftar' => Pendaftaran::count(),
-            'belum_tes' => Pendaftaran::where('status', 'Disetujui')->whereDoesntHave('hasilTest')->count(),
-            'lulus' => HasilTes::where('status', 'Lulus')->count(),
-            'tidak_lulus' => HasilTes::where('status', 'Tidak Lulus')->count(),
+            'belum_dihubungi' => Pendaftaran::whereNull('dihubungi_pada')->count(),
+            'lulus' => PesertaPelatihan::where('status', 'Selesai')->count(),
+            'tidak_lulus' => PesertaPelatihan::where('status', 'Tidak Lulus')->count(),
             'peserta_pelatihan' => PesertaPelatihan::count(),
             'aktif' => PesertaPelatihan::where('status', 'Aktif')->count(),
             'selesai' => PesertaPelatihan::where('status', 'Selesai')->count(),
@@ -32,7 +31,6 @@ class DashboardController extends Controller
 
         $perPelatihan = Pelatihan::withCount([
             'pendaftarans',
-            'pendaftarans as pendaftar_disetujui_count' => fn ($q) => $q->where('status', 'Disetujui'),
             'alumnis',
         ])->orderByDesc('id')->limit(6)->get();
 
@@ -49,15 +47,15 @@ class DashboardController extends Controller
     }
 
     /**
-     * Dashboard petugas: fokus ke pekerjaan harian (pendaftar, tes, alumni, penempatan).
+     * Dashboard petugas: fokus ke pekerjaan harian (pendaftar, hasil pelatihan, alumni, penempatan).
      */
     public function petugas()
     {
         $ringkasan = [
             'mendaftar' => Pendaftaran::count(),
-            'belum_tes' => Pendaftaran::where('status', 'Disetujui')->whereDoesntHave('hasilTest')->count(),
-            'lulus' => HasilTes::where('status', 'Lulus')->count(),
-            'tidak_lulus' => HasilTes::where('status', 'Tidak Lulus')->count(),
+            'belum_dihubungi' => Pendaftaran::whereNull('dihubungi_pada')->count(),
+            'lulus' => PesertaPelatihan::where('status', 'Selesai')->count(),
+            'tidak_lulus' => PesertaPelatihan::where('status', 'Tidak Lulus')->count(),
             'peserta_pelatihan' => PesertaPelatihan::count(),
             'aktif' => PesertaPelatihan::where('status', 'Aktif')->count(),
             'selesai' => PesertaPelatihan::where('status', 'Selesai')->count(),

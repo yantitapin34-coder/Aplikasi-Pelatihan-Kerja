@@ -5,7 +5,7 @@
 @section('content')
 <div class="mb-4">
     <h1 class="text-2xl font-bold text-gray-800">
-        <i class="fas fa-briefcase text-blue-500"></i> Tambah Penempatan Alumni
+        <i class="fas fa-briefcase text-blue-500"></i> Catat Penempatan Alumni
     </h1>
     <a href="{{ route('penempatan.index') }}" class="text-sm text-blue-600 hover:underline">
         <i class="fas fa-arrow-left"></i> Kembali ke daftar penempatan

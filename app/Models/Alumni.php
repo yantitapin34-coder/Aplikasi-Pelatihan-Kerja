@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'peserta_pelatihan_id', 'peserta_id', 'pelatihan_id', 'nomor_sertifikat', 'nomor_ijazah',
-    'tanggal_lulus', 'predikat', 'tahun_lulus', 'status_alumni',
+    'tanggal_lulus', 'tahun_lulus', 'status_alumni',
     'no_hp_aktif', 'email_aktif', 'alamat_domisili',
 ])]
 class Alumni extends Model
@@ -42,6 +42,41 @@ class Alumni extends Model
         return $this->belongsTo(Pelatihan::class);
     }
 
+    protected static function booted(): void
+    {
+        // Setiap alumni baru otomatis punya satu catatan penempatan (Belum Bekerja)
+        static::created(function (Alumni $alumni) {
+            if (!$alumni->penempatans()->exists()) {
+                Penempatan::create([
+                    'nomor_penempatan' => Penempatan::generateNomor(),
+                    'alumni_id' => $alumni->id,
+                    'peserta_id' => $alumni->peserta_id,
+                    'status' => 'Belum Bekerja',
+                ]);
+            }
+        });
+    }
+
+    public function tindakLanjuts(): HasMany
+    {
+        return $this->hasMany(TindakLanjut::class)->orderByDesc('tanggal')->orderByDesc('id');
+    }
+
+    /** Sudah dihubungi petugas pada semester berjalan (semester 1: Jan-Jun, semester 2: Jul-Des). */
+    public function sudahDihubungiSemesterIni(): bool
+    {
+        $s = TindakLanjut::semesterSekarang();
+
+        return $this->tindakLanjuts()->whereBetween('tanggal', [$s['mulai']->toDateString(), $s['selesai']->toDateString()])->exists();
+    }
+
+    public function scopeBelumDihubungiSemesterIni($query)
+    {
+        $s = TindakLanjut::semesterSekarang();
+
+        return $query->whereDoesntHave('tindakLanjuts', fn ($q) => $q->whereBetween('tanggal', [$s['mulai']->toDateString(), $s['selesai']->toDateString()]));
+    }
+
     public function penempatans(): HasMany
     {
         return $this->hasMany(Penempatan::class);
@@ -54,15 +89,6 @@ class Alumni extends Model
             'Proses Penempatan' => 'bg-yellow-100 text-yellow-800',
             'Terpenempatan' => 'bg-green-100 text-green-800',
             'Bekerja Mandiri' => 'bg-blue-100 text-blue-800',
-            default => 'bg-gray-100 text-gray-800',
-        };
-    }
-
-    public function getPredikatBadgeAttribute(): string
-    {
-        return match ($this->predikat) {
-            'Sangat Baik' => 'bg-purple-100 text-purple-800',
-            'Baik' => 'bg-blue-100 text-blue-800',
             default => 'bg-gray-100 text-gray-800',
         };
     }

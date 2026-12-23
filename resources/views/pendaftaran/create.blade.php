@@ -124,6 +124,20 @@
                         @error('no_hp') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
+                        <label class="form-label">Dihubungi Lewat <span class="text-red-500">*</span></label>
+                        <select name="cara_dihubungi" required class="form-control @error('cara_dihubungi') border-red-500 @enderror">
+                            @foreach(\App\Models\Pendaftaran::CARA_HUBUNGI as $c)
+                                <option value="{{ $c }}" @selected(old('cara_dihubungi', 'WhatsApp') === $c)>{{ $c }}</option>
+                            @endforeach
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">Cara petugas memberi tahu jadwal pelatihan.</p>
+                        @error('cara_dihubungi') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="form-label">Nomor Lain untuk Dihubungi</label>
+                        <input type="text" name="kontak_dihubungi" value="{{ old('kontak_dihubungi') }}" class="form-control" placeholder="Kosongkan bila sama dengan No. HP">
+                    </div>
+                    <div>
                         <label class="form-label">Kota / Kabupaten</label>
                         <input type="text" name="kota" value="{{ old('kota', 'Tapin') }}" class="form-control">
                     </div>
@@ -206,7 +220,7 @@
 
                 <p class="text-xs text-gray-500 mt-3">
                     <b>Semua berkas wajib dilampirkan.</b> Bila satu saja kosong, formulir tidak bisa dikirim.
-                    Pendaftaran yang tersimpan langsung mendapat nomor pendaftaran, lalu peserta mengikuti seleksi/tes.
+                    Pendaftaran yang tersimpan langsung mendapat nomor pendaftaran, lalu petugas menghubungi peserta untuk memberi tahu jadwal pelatihan.
                     Kuota tiap kelas terbatas, hanya 16 orang.
                 </p>
                 <p id="totalUkuran" class="text-xs text-gray-500 mt-1"></p>

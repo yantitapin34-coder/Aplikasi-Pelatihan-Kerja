@@ -6,23 +6,28 @@ use App\Http\Controllers\AlurController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PelatihanController;
 use App\Http\Controllers\PendaftaranController;
-use App\Http\Controllers\KelulusanController;
 use App\Http\Controllers\PesertaPelatihanController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\PenempatanController;
+use App\Http\Controllers\PenjajakanController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PetugasController;
+use App\Http\Controllers\PelatihController;
+use App\Http\Controllers\RapatController;
+use App\Http\Controllers\KehadiranController;
+use App\Http\Controllers\TindakLanjutController;
 
 /*
 |--------------------------------------------------------------------------
 | GUEST (belum login) - tidak ada register, akun dibuat oleh Admin
 |--------------------------------------------------------------------------
 */
-Route::middleware('guest')->group(function () {
-    Route::get('/', fn () => redirect()->route('login'));
+// Halaman login selalu tampil (tidak dialihkan ke dashboard), walau sesi lama masih ada.
+Route::get('/', fn () => redirect()->route('login'));
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 });
 
@@ -62,6 +67,22 @@ Route::middleware(['auth', 'role:admin,petugas'])->prefix('admin')->name('admin.
     // Program pelatihan + kuota
     Route::resource('pelatihan', PelatihanController::class)->except(['show']);
 
+    // Data pelatih dan rapat penempatan
+    Route::resource('pelatih', PelatihController::class)->except(['show'])->parameters(['pelatih' => 'pelatih']);
+    Route::resource('rapat', RapatController::class)->except(['show'])->parameters(['rapat' => 'rapat']);
+
+    // Penjajakan perusahaan: mencari tahu perusahaan yang bersedia bekerja sama
+    Route::resource('penjajakan', PenjajakanController::class)->except(['show'])->parameters(['penjajakan' => 'penjajakan']);
+
+    // Kehadiran peserta per pertemuan
+    Route::get('/kehadiran', [KehadiranController::class, 'index'])->name('kehadiran.index');
+    Route::get('/kehadiran/{pelatihan}', [KehadiranController::class, 'show'])->name('kehadiran.show');
+    Route::get('/kehadiran/{pelatihan}/lembar', [KehadiranController::class, 'cetakLembar'])->name('kehadiran.lembar');
+    Route::get('/kehadiran/{pelatihan}/rekap', [KehadiranController::class, 'lihatRekap'])->name('kehadiran.rekap');
+    Route::post('/kehadiran/{pelatihan}/rekap', [KehadiranController::class, 'unggahRekap'])->name('kehadiran.rekap.unggah');
+    Route::post('/kehadiran/{pelatihan}/hitung', [KehadiranController::class, 'hitungHasil'])->name('kehadiran.hitung');
+    Route::put('/kehadiran/{pelatihan}', [KehadiranController::class, 'update'])->name('kehadiran.update');
+
     // Laporan
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
@@ -97,17 +118,16 @@ Route::middleware(['auth', 'role:admin,petugas'])->group(function () {
     Route::get('/pendaftaran/{pendaftaran}/edit', [PendaftaranController::class, 'edit'])->name('pendaftaran.edit');
     Route::put('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'update'])->name('pendaftaran.update');
     Route::delete('/pendaftaran/{pendaftaran}', [PendaftaranController::class, 'destroy'])->name('pendaftaran.destroy');
+    Route::post('/pendaftaran/{pendaftaran}/dihubungi', [PendaftaranController::class, 'tandaiDihubungi'])->name('pendaftaran.dihubungi');
     Route::get('/pendaftaran/{pendaftaran}/berkas/{berkas}', [PendaftaranController::class, 'showBerkas'])->name('pendaftaran.berkas.show');
     Route::post('/pendaftaran/{pendaftaran}/berkas', [PendaftaranController::class, 'uploadBerkas'])->name('pendaftaran.berkas.upload');
 
-    // Hasil tes seleksi
-    Route::resource('kelulusan', KelulusanController::class)->except(['show', 'index']);
-    Route::get('/kelulusan', fn () => redirect()->route('alur.index', ['tab' => 'tes']))->name('kelulusan.index');
+    // Pelatihan kerja dan hasil pelatihan
 
     // Peserta pelatihan berjalan
     Route::resource('peserta-pelatihan', PesertaPelatihanController::class)
         ->parameters(['peserta-pelatihan' => 'pesertaPelatihan'])
-        ->except(['show', 'index']);
+        ->only(['edit', 'update', 'destroy']);
     Route::get('/peserta-pelatihan', fn () => redirect()->route('alur.index', ['tab' => 'pelatihan']))->name('peserta-pelatihan.index');
 
     // Alumni
@@ -118,6 +138,8 @@ Route::middleware(['auth', 'role:admin,petugas'])->group(function () {
 
     // Penempatan kerja alumni
     Route::resource('penempatan', PenempatanController::class)->except(['show', 'index']);
+    // Catat hasil menghubungi alumni (2 kali setahun), dilakukan dari form penempatan
+    Route::post('/penempatan/{penempatan}/hubungi', [TindakLanjutController::class, 'store'])->name('penempatan.hubungi');
     Route::get('/penempatan', fn () => redirect()->route('alur.index', ['tab' => 'kerja']))->name('penempatan.index');
 
     // Data peserta (lihat + ubah biodata)

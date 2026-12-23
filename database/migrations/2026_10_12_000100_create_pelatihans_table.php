@@ -14,9 +14,15 @@ return new class extends Migration
             $table->string('nama_pelatihan');
             $table->string('kejuruan', 20)->nullable();
             $table->string('bidang');
-            $table->string('instruktur')->nullable();
+            $table->foreignId('pelatih_id')->nullable()->constrained('pelatihs')->nullOnDelete();
             $table->unsignedInteger('jam_pelatihan')->default(40);
             $table->unsignedInteger('kuota')->default(20);
+            $table->unsignedTinyInteger('jumlah_pertemuan')->default(4);
+            $table->unsignedTinyInteger('minimal_hadir')->default(3);
+            // Satu lembar hasil dari pelatih (rekap kehadiran dan nilai praktik), diunggah petugas.
+            $table->string('rekap_pelatih')->nullable();
+            $table->timestamp('rekap_diunggah_pada')->nullable();
+            $table->foreignId('rekap_diunggah_oleh')->nullable()->constrained('users')->nullOnDelete();
             $table->date('tanggal_mulai');
             $table->date('tanggal_selesai');
             $table->string('lokasi')->nullable();

@@ -10,7 +10,7 @@
         </h1>
         <p class="text-sm text-gray-500 mt-1">{{ $spec['judul'] }} &middot; {{ $spec['catatan'] }}</p>
     </div>
-    @if($spec['tambah'])
+    @if($spec['tambah'] ?? null)
         <a href="{{ $spec['tambah']['url'] }}"
            class="tombol-cahaya bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm inline-flex items-center gap-2">
             <i class="fas {{ $spec['tambah']['ikon'] }}"></i> {{ $spec['tambah']['label'] }}
@@ -73,6 +73,11 @@
     </form>
 </div>
 
+@if($tab === 'pelatihan')
+    @include('alur._pelatihan')
+@elseif($tab === 'hasil')
+    @include('alur._hasil')
+@else
 <div class="card overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full">
@@ -84,7 +89,7 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Desa</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kecamatan</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jenis Pelatihan</th>
-                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">{{ $tab === 'mendaftar' ? 'Keterangan' : 'Status' }}</th>
                     <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Aksi</th>
                 </tr>
             </thead>
@@ -109,7 +114,7 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 text-center">
-                            <span class="badge-status {{ $b['badge'] }}">{{ $b['status'] }}</span>
+                            @if($b['status'] !== '')<span class="badge-status {{ $b['badge'] }}">{{ $b['status'] }}</span>@endif
                             <p class="text-xs text-gray-500 mt-1">{{ $b['info'] }}</p>
                         </td>
                         <td class="px-6 py-4">
@@ -118,6 +123,12 @@
                                    class="text-blue-500 hover:text-blue-700 font-medium text-sm btn-action inline-flex items-center gap-1">
                                     <i class="fas {{ $b['aksi']['ikon'] }}"></i> {{ $b['aksi']['label'] }}
                                 </a>
+                                @foreach($b['tambahan'] ?? [] as $t)
+                                    <a href="{{ $t['url'] }}"
+                                       class="text-emerald-600 hover:text-emerald-800 font-medium text-sm btn-action inline-flex items-center gap-1">
+                                        <i class="fas {{ $t['ikon'] }}"></i> {{ $t['label'] }}
+                                    </a>
+                                @endforeach
                                 <form action="{{ route($spec['hapus'], $b['id']) }}" method="POST" class="inline-block">
                                     @csrf
                                     @method('DELETE')
@@ -151,6 +162,8 @@
         </div>
     @endif
 </div>
+
+@endif
 
 <p class="text-xs text-gray-500 mt-4">
         <i class="fas fa-circle-info"></i>

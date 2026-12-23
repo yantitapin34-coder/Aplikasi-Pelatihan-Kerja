@@ -11,13 +11,13 @@ return new class extends Migration
         Schema::create('peserta_pelatihans', function (Blueprint $table) {
             $table->id();
             $table->string('nomor_induk')->unique();
-            $table->foreignId('hasil_test_id')->unique()->constrained()->cascadeOnDelete();
+            $table->foreignId('pendaftaran_id')->unique()->constrained('pendaftarans')->cascadeOnDelete();
             $table->foreignId('pelatihan_id')->constrained()->cascadeOnDelete();
             $table->foreignId('peserta_id')->constrained()->cascadeOnDelete();
             $table->string('rombel')->nullable();
             $table->date('tanggal_masuk');
-            $table->decimal('kehadiran', 5, 2)->default(0);
-            $table->enum('status', ['Aktif', 'Selesai', 'Keluar'])->default('Aktif');
+            $table->enum('status', ['Aktif', 'Selesai', 'Tidak Lulus', 'Keluar'])->default('Aktif');
+            $table->enum('praktik_akhir', ['Kompeten', 'Belum Kompeten'])->nullable();
             $table->text('catatan')->nullable();
             $table->timestamps();
         });

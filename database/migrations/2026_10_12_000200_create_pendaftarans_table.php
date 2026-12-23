@@ -16,8 +16,10 @@ return new class extends Migration
             $table->date('tanggal_daftar');
             // Petugas yang menerima peserta di kantor
             $table->foreignId('petugas_id')->nullable()->constrained('users')->nullOnDelete();
-            // Tanpa status penunda: pendaftaran hanya bisa dibuat bersama seluruh berkas wajib.
-            $table->enum('status', ['Disetujui', 'Ditolak'])->default('Disetujui');
+            // Cara petugas menghubungi peserta untuk memberi tahu jadwal pelatihan.
+            $table->enum('cara_dihubungi', ['WhatsApp', 'Telepon', 'SMS'])->default('WhatsApp');
+            $table->string('kontak_dihubungi')->nullable();
+            $table->timestamp('dihubungi_pada')->nullable();
             $table->text('catatan')->nullable();
             $table->timestamps();
             $table->unique(['peserta_id', 'pelatihan_id']);

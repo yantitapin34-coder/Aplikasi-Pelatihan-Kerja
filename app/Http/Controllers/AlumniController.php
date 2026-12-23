@@ -26,7 +26,6 @@ class AlumniController extends Controller
             'nomor_sertifikat' => 'nullable|string|max:40|unique:alumnis,nomor_sertifikat',
             'nomor_ijazah' => 'nullable|string|max:40|unique:alumnis,nomor_ijazah',
             'tanggal_lulus' => 'required|date',
-            'predikat' => 'required|in:Sangat Baik,Baik,Cukup',
             'no_hp_aktif' => 'nullable|string|max:20',
             'email_aktif' => 'nullable|email|max:100',
             'alamat_domisili' => 'nullable|string',
@@ -56,7 +55,6 @@ class AlumniController extends Controller
             'nomor_sertifikat' => ($validated['nomor_sertifikat'] ?? null) ?: Alumni::generateNomorSertifikat($pesertaPelatihan->pelatihan, $tahun),
             'nomor_ijazah' => $validated['nomor_ijazah'] ?? null,
             'tanggal_lulus' => $validated['tanggal_lulus'],
-            'predikat' => $validated['predikat'],
             'tahun_lulus' => $tahun,
             'status_alumni' => $validated['status_alumni'],
             'no_hp_aktif' => $validated['no_hp_aktif'] ?? null,
@@ -81,7 +79,6 @@ class AlumniController extends Controller
             'nomor_sertifikat' => 'required|string|max:40|unique:alumnis,nomor_sertifikat,'.$alumni->id,
             'nomor_ijazah' => 'nullable|string|max:40|unique:alumnis,nomor_ijazah,'.$alumni->id,
             'tanggal_lulus' => 'required|date',
-            'predikat' => 'required|in:Sangat Baik,Baik,Cukup',
             'no_hp_aktif' => 'nullable|string|max:20',
             'email_aktif' => 'nullable|email|max:100',
             'alamat_domisili' => 'nullable|string',
@@ -100,8 +97,8 @@ class AlumniController extends Controller
 
     public function destroy(Alumni $alumni)
     {
-        if ($alumni->penempatans()->exists()) {
-            return back()->with('error', 'Alumni tidak dapat dihapus karena memiliki data penempatan kerja.');
+        if ($alumni->penempatans()->where('status', '!=', 'Belum Bekerja')->exists()) {
+            return back()->with('error', 'Alumni tidak dapat dihapus karena memiliki data penempatan kerja.'.' Hapus mulai dari tahap paling akhir: Penempatan Kerja, lalu Alumni, lalu Hasil Pelatihan, lalu Pendaftaran.');
         }
 
         $alumni->delete();

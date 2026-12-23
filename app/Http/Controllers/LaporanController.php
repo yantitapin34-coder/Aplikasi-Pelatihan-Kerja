@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Alumni;
-use App\Models\HasilTes;
 use App\Models\Pelatihan;
 use App\Models\Penempatan;
+use App\Models\Rapat;
 use App\Models\Pendaftaran;
 use App\Models\Peserta;
 use App\Models\PesertaPelatihan;
@@ -17,26 +17,27 @@ class LaporanController extends Controller
 {
     /**
      * Lima daftar yang disusun berurutan mengikuti alur proses pelatihan:
-     * mendaftar -> lulus tes -> peserta pelatihan -> alumni -> ditempatkan.
+     * data pendaftar -> pelatihan kerja -> hasil pelatihan -> alumni -> penempatan.
      */
     private const BAGIAN = [
         'mendaftar' => [
             'model' => Pendaftaran::class,
-            'with' => ['peserta', 'pelatihan', 'berkas', 'hasilTest'],
+            'with' => ['peserta', 'pelatihan', 'berkas'],
             'jalur_peserta' => 'peserta',
             'jalur_pelatihan' => 'pelatihan',
             'kolom_tanggal' => 'tanggal_daftar',
         ],
-        'kelulusan' => [
-            'model' => HasilTes::class,
-            'with' => ['pendaftaran.peserta', 'pendaftaran.pelatihan', 'pesertaPelatihan.alumni'],
-            'jalur_peserta' => 'pendaftaran.peserta',
-            'jalur_pelatihan' => 'pendaftaran.pelatihan',
-            'kolom_tanggal' => 'tanggal_ujian',
-        ],
         'peserta' => [
             'model' => PesertaPelatihan::class,
             'with' => ['peserta', 'pelatihan', 'alumni.penempatans'],
+            'jalur_peserta' => 'peserta',
+            'jalur_pelatihan' => 'pelatihan',
+            'kolom_tanggal' => 'tanggal_masuk',
+        ],
+        'kelulusan' => [
+            'model' => PesertaPelatihan::class,
+            'with' => ['peserta', 'pelatihan', 'alumni'],
+            'dasar' => ['Selesai', 'Tidak Lulus'],
             'jalur_peserta' => 'peserta',
             'jalur_pelatihan' => 'pelatihan',
             'kolom_tanggal' => 'tanggal_masuk',
@@ -50,7 +51,7 @@ class LaporanController extends Controller
         ],
         'penempatan' => [
             'model' => Penempatan::class,
-            'with' => ['peserta', 'alumni.pelatihan'],
+            'with' => ['peserta', 'alumni.pelatihan', 'alumni.tindakLanjuts'],
             'jalur_peserta' => 'peserta',
             'jalur_pelatihan' => 'alumni.pelatihan',
             'kolom_tanggal' => 'tanggal_penempatan',
@@ -65,22 +66,22 @@ class LaporanController extends Controller
         'semua' => [
             'judul' => 'Laporan Data Peserta Pelatihan Kerja',
             'file' => 'Laporan-Lengkap',
-            'bagian' => ['mendaftar', 'kelulusan', 'peserta', 'alumni', 'penempatan'],
+            'bagian' => ['mendaftar', 'peserta', 'kelulusan', 'alumni', 'penempatan'],
         ],
         'mendaftar' => [
-            'judul' => 'Daftar Peserta Pelatihan yang Mendaftar',
+            'judul' => 'Daftar Data Pendaftar dan Berkas',
             'file' => 'Daftar-Pendaftar',
             'bagian' => ['mendaftar'],
         ],
-        'kelulusan' => [
-            'judul' => 'Daftar Hasil Tes Seleksi Peserta Pelatihan',
-            'file' => 'Daftar-Hasil-Tes',
-            'bagian' => ['kelulusan'],
-        ],
         'peserta' => [
-            'judul' => 'Daftar Peserta Pelatihan Berjalan',
-            'file' => 'Daftar-Peserta-Pelatihan',
+            'judul' => 'Daftar Pelatihan Kerja dan Jadwal Pelaksanaan',
+            'file' => 'Daftar-Pelatihan-Kerja',
             'bagian' => ['peserta'],
+        ],
+        'kelulusan' => [
+            'judul' => 'Daftar Hasil Pelatihan Peserta',
+            'file' => 'Daftar-Hasil-Pelatihan',
+            'bagian' => ['kelulusan'],
         ],
         'alumni' => [
             'judul' => 'Daftar Alumni Pelatihan',
@@ -88,7 +89,7 @@ class LaporanController extends Controller
             'bagian' => ['alumni'],
         ],
         'penempatan' => [
-            'judul' => 'Daftar Alumni yang Ditempatkan Kerja',
+            'judul' => 'Daftar Penempatan Kerja Alumni',
             'file' => 'Daftar-Penempatan-Alumni',
             'bagian' => ['penempatan'],
         ],
@@ -101,47 +102,47 @@ class LaporanController extends Controller
      */
     private const TAB = [
         'mendaftar' => [
-            'label' => 'Mendaftar',
+            'label' => 'Data Pendaftar & Berkas',
             'ikon' => 'fa-user-plus',
             'warna' => 'bg-yellow-500',
             'judul' => 'Daftar Peserta yang Mendaftar',
-            'catatan' => 'Semua pendaftar beserta status verifikasinya.',
+            'catatan' => 'Siapa yang mendaftar ke pelatihan mana, nomor pendaftaran, dan kelengkapan berkasnya.',
             'pdf' => 'mendaftar',
             'alur' => 'mendaftar',
         ],
-        'kelulusan' => [
-            'label' => 'Lulus Tes',
-            'ikon' => 'fa-clipboard-check',
-            'warna' => 'bg-green-500',
-            'judul' => 'Daftar Peserta Lulus Tes & Selesai',
-            'catatan' => 'Hasil seleksi peserta sebelum diangkat menjadi peserta pelatihan.',
-            'pdf' => 'kelulusan',
-            'alur' => 'tes',
-        ],
         'peserta' => [
-            'label' => 'Ikut Pelatihan',
+            'label' => 'Pelatihan Kerja',
             'ikon' => 'fa-users',
             'warna' => 'bg-indigo-500',
-            'judul' => 'Daftar Peserta Pelatihan',
-            'catatan' => 'Peserta yang berjalan maupun selesai di setiap angkatan.',
+            'judul' => 'Daftar Pelatihan Kerja',
+            'catatan' => 'Nama peserta per pelatihan beserta pelatih, jadwal pelaksanaan, jumlah hari, dan batas minimal hadir.',
             'pdf' => 'peserta',
             'alur' => 'pelatihan',
+        ],
+        'kelulusan' => [
+            'label' => 'Hasil Pelatihan',
+            'ikon' => 'fa-clipboard-check',
+            'warna' => 'bg-green-500',
+            'judul' => 'Daftar Hasil Pelatihan',
+            'catatan' => 'Lulus atau Tidak Lulus dihitung dari lembar kehadiran pelatih (hadir minimal sesuai aturan tiap pelatihan), beserta keterangan.',
+            'pdf' => 'kelulusan',
+            'alur' => 'hasil',
         ],
         'alumni' => [
             'label' => 'Alumni',
             'ikon' => 'fa-user-graduate',
             'warna' => 'bg-purple-500',
             'judul' => 'Daftar Alumni',
-            'catatan' => 'Lulusan bersertifikat yang menjadi calon sasaran penempatan kerja.',
+            'catatan' => 'Lulusan pelatihan beserta nomor sertifikat, tahun lulus, dan status kerja.',
             'pdf' => 'alumni',
             'alur' => 'alumni',
         ],
         'penempatan' => [
-            'label' => 'Ditempatkan Kerja',
+            'label' => 'Penempatan Kerja',
             'ikon' => 'fa-briefcase',
             'warna' => 'bg-teal-500',
-            'judul' => 'Daftar Alumni yang Ditempatkan',
-            'catatan' => 'Alumni yang sudah dicatat penempatan kerjanya beserta statusnya.',
+            'judul' => 'Penempatan Kerja Alumni',
+            'catatan' => 'Alumni beserta perusahaan, jabatan, lokasi kerja, skema, tanggal penempatan, status, dan sumber informasinya.',
             'pdf' => 'penempatan',
             'alur' => 'kerja',
         ],
@@ -159,8 +160,8 @@ class LaporanController extends Controller
             'daftar' => $daftar,
             'jumlahTab' => [
                 'mendaftar' => count($daftar['mendaftar']),
-                'kelulusan' => count($daftar['kelulusan']),
                 'peserta' => count($daftar['peserta']),
+                'kelulusan' => count($daftar['kelulusan']),
                 'alumni' => count($daftar['alumni']),
                 'penempatan' => count($daftar['penempatan']),
             ],
@@ -168,56 +169,112 @@ class LaporanController extends Controller
     }
 
     /**
-     * Kelima daftar memakai susunan kolom format dinas yang sama, jadi satu tabel
-     * di view (dan di PDF) bisa dipakai bergantian oleh semua tahap.
+     * Isi tabel tiap laporan: judul kolom, baris, dan keterangan jumlah. Susunan yang sama
+     * dipakai halaman web dan PDF, jadi isi keduanya selalu sama.
      */
     private function daftar(array $data): array
     {
-        return [
-            'mendaftar' => $data['mendaftars']
-                ->map(fn ($d) => $this->baris($d->peserta, $d->pelatihan, $d->status, $d->status_badge, $data['acuan']))
-                ->values()->all(),
-            'kelulusan' => $data['kelulusans']
-                ->map(fn ($t) => $this->baris($t->peserta, $t->pelatihan, $t->status, $t->status_badge, $data['acuan']))
-                ->values()->all(),
-            'peserta' => $data['pesertaPelatihans']
-                ->map(fn ($pp) => $this->baris($pp->peserta, $pp->pelatihan, $pp->status, $pp->status_badge, $data['acuan']))
-                ->values()->all(),
-            'alumni' => $data['alumnis']
-                ->map(fn ($a) => $this->baris($a->peserta, $a->pelatihan, $a->status_alumni, $a->status_badge, $data['acuan']))
-                ->values()->all(),
-            'penempatan' => $data['penempatans']
-                ->map(fn ($tp) => $this->baris($tp->peserta, $tp->alumni?->pelatihan, $tp->status, $tp->status_badge, $data['acuan']))
-                ->values()->all(),
-        ];
-    }
+        $tgl = fn ($v) => $v ? \Illuminate\Support\Carbon::parse($v)->format('d/m/Y') : '-';
 
-    /**
-     * Satu baris laporan dengan kolom format dinas ("Data Laporan Kegiatan Pelatihan Kerja"):
-     * wilayah, jenis sertifikasi, sudah/belum pelatihan, sudah/belum bekerja, dan kesesuaian.
-     * Kolom Status tambahan menunjukkan posisi peserta pada tahap laporan yang dibuka.
-     */
-    private function baris(?Peserta $peserta, ?Pelatihan $pelatihan, string $status, string $badge, array $acuan): array
-    {
-        $penempatan = $peserta ? ($acuan['kerja'][$peserta->id] ?? null) : null;
-        $bekerja = $penempatan && in_array($penempatan->status, ['Ditempatkan', 'Bekerja'], true);
-        $selesai = $peserta && $pelatihan && isset($acuan['selesai'][$peserta->id.'-'.$pelatihan->id]);
+        // 1. Pendaftar
+        $mendaftar = $data['mendaftars']->map(function ($d) use ($tgl) {
+            $kurang = $d->kekurangan_berkas;
+
+            return [
+                $d->nomor_pendaftaran,
+                $d->peserta->nama_lengkap ?? '-',
+                $d->peserta->nik ?? '-',
+                $d->pelatihan->nama_pelatihan ?? '-',
+                $tgl($d->tanggal_daftar),
+                $kurang === [] ? 'Lengkap' : 'Belum lengkap: '.implode(', ', $kurang),
+                $d->sudah_dihubungi ? 'Sudah ('.$d->cara_dihubungi.')' : 'Belum',
+            ];
+        })->values()->all();
+        $lengkap = $data['mendaftars']->filter(fn ($d) => $d->kekurangan_berkas === [])->count();
+
+        // 3. Hasil pelatihan (dihitung dari lembar kehadiran pelatih)
+        $kelulusan = $data['kelulusans']->map(fn ($t) => [
+            $t->nomor_induk,
+            $t->peserta->nama_lengkap ?? '-',
+            $t->pelatihan->nama_pelatihan ?? '-',
+            $t->ringkasan_hadir.' (min. '.(int) ($t->pelatihan->minimal_hadir ?? 0).')',
+            $t->hasil_label,
+            $t->status === 'Tidak Lulus' ? ($t->catatan ?: '-') : '-',
+        ])->values()->all();
+
+        // 2. Pelatihan kerja (nama peserta per pelatihan beserta jadwal)
+        $peserta = $data['pesertaPelatihans']
+            ->sortBy(fn ($pp) => ($pp->pelatihan->nama_pelatihan ?? '').'|'.($pp->peserta->nama_lengkap ?? ''))
+            ->map(fn ($pp) => [
+                $pp->peserta->nama_lengkap ?? '-',
+                $pp->pelatihan->nama_pelatihan ?? '-',
+                $pp->pelatihan->pelatih->nama ?? '-',
+                $pp->pelatihan->periode ?? '-',
+                (string) ($pp->pelatihan->jumlah_pertemuan ?? '-').' hari',
+                (string) ($pp->pelatihan->minimal_hadir ?? '-').' hari',
+            ])->values()->all();
+
+        // 4. Alumni
+        $alumni = $data['alumnis']->map(fn ($a) => [
+            $a->peserta->nama_lengkap ?? '-',
+            $a->pelatihan->nama_pelatihan ?? '-',
+            $a->nomor_sertifikat ?: '-',
+            (string) ($a->tahun_lulus ?: '-'),
+            $a->status_alumni,
+        ])->values()->all();
+
+        // 5. Penempatan kerja (setiap alumni, dari belum bekerja sampai bekerja) dan riwayat dihubungi
+        $penempatan = $data['penempatans']->map(fn ($tp) => [
+            $tp->peserta->nama_lengkap ?? '-',
+            $tp->nama_perusahaan ?: '-',
+            $tp->jabatan ?: '-',
+            $tp->lokasi_kerja ?: '-',
+            $tp->skema ?: '-',
+            $tgl($tp->tanggal_penempatan),
+            $tp->status,
+            $tp->sumber_informasi ?: '-',
+        ])->values()->all();
+
+        $bekerja = $data['penempatans']->whereIn('status', ['Ditempatkan', 'Bekerja'])->count();
+        $sudahKerja = $data['alumnis']->filter(fn ($a) => $a->penempatans->whereIn('status', ['Ditempatkan', 'Bekerja'])->isNotEmpty())->count();
+        $r = $data['rekap'];
 
         return [
-            'nama' => $peserta?->nama_lengkap ?? '-',
-            'angkatan' => $pelatihan?->nama_pelatihan ?? '-',
-            'kota' => $peserta?->kota ?: '-',
-            'kecamatan' => $peserta?->kecamatan ?: '-',
-            'desa' => $peserta?->kelurahan ?: '-',
-            'sertifikasi' => Pelatihan::kejuruanProgram($pelatihan?->kejuruan),
-            'pelatihan' => $selesai ? 'Sudah' : 'Belum',
-            'bekerja' => $bekerja ? 'Sudah' : 'Belum',
-            'kesesuaian' => $penempatan?->kesesuaian_kerja ?? '-',
-            'kesesuaian_badge' => $penempatan?->kesesuaian_badge ?? 'bg-gray-100 text-gray-500',
-            'ikon' => $pelatihan?->kejuruan_ikon ?? 'fa-circle-question',
-            'warna' => $pelatihan?->kejuruan_warna ?? 'bg-gray-100 text-gray-500',
-            'status' => $status,
-            'badge' => $badge,
+            'mendaftar' => [
+                'kolom' => [['No', 'c', 4], ['Nomor Pendaftaran', '', 14], ['Nama', '', 15], ['NIK', '', 13], ['Pelatihan', '', 18], ['Tanggal Daftar', 'c', 9], ['Berkas', '', 15], ['Dihubungi', 'c', 12]],
+                'baris' => $mendaftar,
+                'jumlah' => count($mendaftar).' pendaftar · berkas lengkap '.$lengkap.' · belum lengkap '.(count($mendaftar) - $lengkap),
+                'kosong' => 'Tidak ada pendaftar pada penyaring ini.',
+                'badge' => 5,
+            ],
+            'peserta' => [
+                'kolom' => [['No', 'c', 4], ['Nama', '', 20], ['Pelatihan', '', 24], ['Pelatih', '', 16], ['Jadwal Pelaksanaan', 'c', 18], ['Jumlah Hari', 'c', 9], ['Minimal Hadir', 'c', 9]],
+                'baris' => $peserta,
+                'jumlah' => count($peserta).' peserta pada '.$data['pesertaPelatihans']->pluck('pelatihan_id')->unique()->count().' pelatihan',
+                'kosong' => 'Tidak ada peserta pelatihan pada penyaring ini.',
+                'badge' => null,
+            ],
+            'kelulusan' => [
+                'kolom' => [['No', 'c', 4], ['Nomor Induk', '', 11], ['Nama', '', 17], ['Pelatihan', '', 20], ['Kehadiran', 'c', 17], ['Hasil', 'c', 9], ['Keterangan (bila Tidak Lulus)', '', 22]],
+                'baris' => $kelulusan,
+                'jumlah' => count($kelulusan).' peserta · Lulus '.$r['lulus'].' · Tidak Lulus '.$r['tidak_lulus'],
+                'kosong' => 'Belum ada hasil pelatihan pada penyaring ini.',
+                'badge' => 4,
+            ],
+            'alumni' => [
+                'kolom' => [['No', 'c', 4], ['Nama', '', 20], ['Pelatihan', '', 26], ['Nomor Sertifikat', '', 20], ['Tahun Lulus', 'c', 10], ['Status Kerja', 'c', 20]],
+                'baris' => $alumni,
+                'jumlah' => count($alumni).' alumni · sudah bekerja '.$sudahKerja.' · belum '.(count($alumni) - $sudahKerja),
+                'kosong' => 'Belum ada alumni pada penyaring ini.',
+                'badge' => 4,
+            ],
+            'penempatan' => [
+                'kolom' => [['No', 'c', 4], ['Nama Alumni', '', 16], ['Perusahaan', '', 18], ['Jabatan', '', 12], ['Lokasi Kerja', '', 12], ['Skema Kerja', 'c', 9], ['Tanggal Penempatan', 'c', 10], ['Status', 'c', 10], ['Sumber Informasi', '', 9]],
+                'baris' => $penempatan,
+                'jumlah' => count($penempatan).' alumni · ditempatkan/bekerja '.$bekerja.' · diproses '.$r['diproses'].' · belum bekerja '.$r['belum_bekerja'],
+                'kosong' => 'Belum ada catatan penempatan alumni pada penyaring ini.',
+                'badge' => 6,
+            ],
         ];
     }
 
@@ -282,6 +339,9 @@ class LaporanController extends Controller
         $bagian = [];
         foreach (self::BAGIAN as $kode => $spec) {
             $query = $spec['model']::with($spec['with']);
+            if (isset($spec['dasar'])) {
+                $query->whereIn('status', $spec['dasar']);
+            }
 
             $this->saringPeserta($query, $filter, $spec['jalur_peserta']);
             $this->saringPelatihan($query, $filter, $spec['jalur_pelatihan']);
@@ -292,14 +352,6 @@ class LaporanController extends Controller
 
         $pelatihans = Pelatihan::orderBy('tanggal_mulai')->get();
 
-        // Acuan kolom "sudah pelatihan" dan "sudah bekerja" dibaca dari seluruh data, tidak ikut disaring.
-        $acuan = [
-            'selesai' => PesertaPelatihan::where('status', 'Selesai')->get()
-                ->mapWithKeys(fn ($pp) => [$pp->peserta_id.'-'.$pp->pelatihan_id => true])->all(),
-            'kerja' => Penempatan::with('alumni.pelatihan')->orderByDesc('tanggal_penempatan')->orderByDesc('id')
-                ->get()->unique('peserta_id')->keyBy('peserta_id')->all(),
-        ];
-
         return [
             'filter' => $filter,
             'pelatihans' => $pelatihans,
@@ -308,8 +360,21 @@ class LaporanController extends Controller
             'pesertaPelatihans' => $bagian['peserta'],
             'alumnis' => $bagian['alumni'],
             'penempatans' => $bagian['penempatan'],
+            // Perusahaan dirangkum dari data penempatan (tidak ada menu mitra terpisah)
+            'mitras' => Penempatan::whereNotNull('nama_perusahaan')->orderBy('id')->get()
+                ->groupBy('nama_perusahaan')
+                ->map(fn ($g, $nama) => (object) [
+                    'nama' => $nama,
+                    'alamat' => $g->pluck('alamat_perusahaan')->filter()->last(),
+                    'kontak' => $g->pluck('kontak_perusahaan')->filter()->last() ?: '-',
+                    'lowongan' => $g->pluck('lowongan')->filter()->last(),
+                    'penempatans_count' => $g->count(),
+                ])->sortKeys()->values(),
+            'rapats' => Rapat::with(['alumnis', 'penjajakans'])
+                ->when($filter['dari'], fn ($q, $v) => $q->where('tanggal', '>=', $v))
+                ->when($filter['sampai'], fn ($q, $v) => $q->where('tanggal', '<=', $v))
+                ->orderBy('tanggal')->get(),
             'rekap' => $this->rekap($bagian),
-            'acuan' => $acuan,
         ];
     }
 
@@ -369,16 +434,16 @@ class LaporanController extends Controller
         $peserta = $bagian['peserta'];
 
         return [
-            'belum_tes' => $mendaftar->filter(fn ($p) => $p->status === 'Disetujui' && !$p->hasilTest)->count(),
-            'disetujui' => $mendaftar->where('status', 'Disetujui')->count(),
-            'ditolak' => $mendaftar->where('status', 'Ditolak')->count(),
-            'lulus' => $kelulusan->where('status', 'Lulus')->count(),
+            'belum_dihubungi' => $mendaftar->filter(fn ($p) => !$p->sudah_dihubungi)->count(),
+            'lulus' => $kelulusan->where('status', 'Selesai')->count(),
             'tidak_lulus' => $kelulusan->where('status', 'Tidak Lulus')->count(),
             'peserta_aktif' => $peserta->where('status', 'Aktif')->count(),
             'peserta_selesai' => $peserta->where('status', 'Selesai')->count(),
+            'peserta_tidak_lulus' => $peserta->where('status', 'Tidak Lulus')->count(),
             'peserta_keluar' => $peserta->where('status', 'Keluar')->count(),
             'ditempatkan' => $bagian['penempatan']->whereIn('status', ['Ditempatkan', 'Bekerja'])->count(),
             'diproses' => $bagian['penempatan']->where('status', 'Diproses')->count(),
+            'belum_bekerja' => $bagian['penempatan']->where('status', 'Belum Bekerja')->count(),
         ];
     }
 }

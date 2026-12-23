@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'nomor_pendaftaran', 'peserta_id', 'pelatihan_id', 'petugas_id', 'tanggal_daftar',
-    'status', 'catatan',
+    'cara_dihubungi', 'kontak_dihubungi', 'dihubungi_pada', 'catatan',
 ])]
 class Pendaftaran extends Model
 {
@@ -19,20 +19,14 @@ class Pendaftaran extends Model
 
     protected $table = 'pendaftarans';
 
-    /**
-     * Tahapan yang wajib diikuti pendaftar karena kuota pelatihan terbatas (umumnya 16 orang per kelas).
-     */
-    public const TAHAPAN_SELEKSI = [
-        ['nama' => 'Seleksi Tertulis', 'ikon' => 'fa-pen-ruler', 'warna' => 'bg-blue-100 text-blue-700',
-         'isi' => 'Tes pengetahuan umum dan dasar kejuruan.'],
-        ['nama' => 'Seleksi Wawancara', 'ikon' => 'fa-comments', 'warna' => 'bg-purple-100 text-purple-700',
-         'isi' => 'Menilai komitmen dan keseriusan mengikuti pelatihan sampai tuntas.'],
-    ];
+    /** Cara petugas menghubungi peserta untuk memberi tahu jadwal pelatihan. */
+    public const CARA_HUBUNGI = ['WhatsApp', 'Telepon', 'SMS'];
 
     protected function casts(): array
     {
         return [
             'tanggal_daftar' => 'date',
+            'dihubungi_pada' => 'datetime',
         ];
     }
 
@@ -51,9 +45,9 @@ class Pendaftaran extends Model
         return $this->belongsTo(Pelatihan::class);
     }
 
-    public function hasilTest(): HasOne
+    public function pesertaPelatihan(): HasOne
     {
-        return $this->hasOne(HasilTes::class);
+        return $this->hasOne(PesertaPelatihan::class);
     }
 
     public function berkas(): HasMany
@@ -103,18 +97,53 @@ class Pendaftaran extends Model
         return $this->kekurangan_berkas === [];
     }
 
-    public function getStatusBadgeAttribute(): string
+    public function getSudahDihubungiAttribute(): bool
     {
-        return match ($this->status) {
-            'Disetujui' => 'bg-green-100 text-green-800',
-            'Ditolak' => 'bg-red-100 text-red-800',
-            default => 'bg-gray-100 text-gray-800',
-        };
+        return $this->dihubungi_pada !== null;
     }
 
-    public function scopeDisetujui($query)
+    public function getHubungiBadgeAttribute(): string
     {
-        return $query->where('status', 'Disetujui');
+        return $this->sudah_dihubungi ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+    }
+
+    /** Nomor yang dipakai menghubungi: nomor khusus bila diisi, kalau tidak nomor HP peserta. */
+    public function getKontakTujuanAttribute(): string
+    {
+        return (string) ($this->kontak_dihubungi ?: ($this->peserta->no_hp ?? ''));
+    }
+
+    public function getPesanJadwalAttribute(): string
+    {
+        $p = $this->pelatihan;
+
+        return 'Yth. '.$this->peserta->nama_lengkap.', pendaftaran Anda (No. '.$this->nomor_pendaftaran.') pada pelatihan '.$p->nama_pelatihan
+            .' sudah kami terima. Pelatihan dilaksanakan '.$p->periode.($p->lokasi ? ' di '.$p->lokasi : '')
+            .'. Pelatihan berlangsung '.(int) $p->jumlah_pertemuan.' hari, dan peserta harus hadir minimal '.(int) $p->minimal_hadir.' hari agar dinyatakan lulus. Mohon hadir tepat waktu dan membawa kartu identitas. Terima kasih. Dinas Tenaga Kerja dan Transmigrasi Kabupaten Tapin.';
+    }
+
+    /** Tautan siap klik sesuai cara yang dipilih (WhatsApp, telepon, atau SMS). */
+    public function tautanHubungi(): array
+    {
+        $kontak = $this->kontak_tujuan;
+        $nomor = preg_replace('/\D+/', '', $kontak);
+        if (str_starts_with($nomor, '0')) {
+            $nomor = '62'.substr($nomor, 1);
+        }
+        $pesan = $this->pesan_jadwal;
+
+        $url = match ($this->cara_dihubungi) {
+            'Telepon' => $kontak ? 'tel:'.preg_replace('/[^\d+]/', '', $kontak) : null,
+            'SMS' => $kontak ? 'sms:'.preg_replace('/[^\d+]/', '', $kontak).'?body='.rawurlencode($pesan) : null,
+            default => $nomor ? 'https://wa.me/'.$nomor.'?text='.rawurlencode($pesan) : null,
+        };
+
+        return [
+            'cara' => $this->cara_dihubungi,
+            'ikon' => match ($this->cara_dihubungi) { 'Telepon' => 'fa-phone', 'SMS' => 'fa-comment-sms', default => 'fab fa-whatsapp' },
+            'url' => $url,
+            'pesan' => $pesan,
+        ];
     }
 
     public static function generateNomor(): string

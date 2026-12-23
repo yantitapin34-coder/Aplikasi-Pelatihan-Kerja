@@ -1,591 +1,416 @@
--- MySQL dump 10.13  Distrib 8.4.3, for Win64 (x86_64)
---
--- Host: localhost    Database: pelatihan_kerja
--- ------------------------------------------------------
--- Server version	8.4.3
+-- SIAP KERJA - struktur dan data contoh database pelatihan_kerja (MySQL)
+-- Dibuat dari migrasi aplikasi terbaru. Impor lewat phpMyAdmin atau: mysql -u root pelatihan_kerja < pelatihan_kerja.sql
+-- Akun contoh memakai kata sandi 123 (hanya untuk uji lokal).
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8mb4 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS=0;
 
---
--- Table structure for table `alumnis`
---
-
-DROP TABLE IF EXISTS `alumnis`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `alumnis` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `peserta_pelatihan_id` bigint unsigned NOT NULL,
-  `peserta_id` bigint unsigned NOT NULL,
-  `pelatihan_id` bigint unsigned NOT NULL,
-  `nomor_sertifikat` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nomor_ijazah` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `tanggal_lulus` date NOT NULL,
-  `nilai_akhir` decimal(5,2) NOT NULL DEFAULT '0.00',
-  `predikat` enum('Sangat Memuaskan','Memuaskan','Cukup') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Cukup',
-  `tahun_lulus` smallint unsigned NOT NULL,
-  `status_alumni` enum('Belum Bekerja','Proses Penempatan','Terpenempatan','Bekerja Mandiri') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Belum Bekerja',
-  `no_hp_aktif` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email_aktif` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `alamat_domisili` text COLLATE utf8mb4_unicode_ci,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `alumnis_peserta_pelatihan_id_unique` (`peserta_pelatihan_id`),
-  UNIQUE KEY `alumnis_nomor_sertifikat_unique` (`nomor_sertifikat`),
-  UNIQUE KEY `alumnis_nomor_ijazah_unique` (`nomor_ijazah`),
-  KEY `alumnis_peserta_id_foreign` (`peserta_id`),
-  KEY `alumnis_pelatihan_id_foreign` (`pelatihan_id`),
-  CONSTRAINT `alumnis_pelatihan_id_foreign` FOREIGN KEY (`pelatihan_id`) REFERENCES `pelatihans` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `alumnis_peserta_id_foreign` FOREIGN KEY (`peserta_id`) REFERENCES `pesertas` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `alumnis_peserta_pelatihan_id_foreign` FOREIGN KEY (`peserta_pelatihan_id`) REFERENCES `peserta_pelatihans` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `alumnis`
---
-
-LOCK TABLES `alumnis` WRITE;
-/*!40000 ALTER TABLE `alumnis` DISABLE KEYS */;
-INSERT INTO `alumnis` VALUES (1,1,2,1,'SR-DBT-01-2026-0001','SK-DBT-01-00001','2026-08-14',90.40,'Sangat Memuaskan',2026,'Terpenempatan','082151100002','ahmad-hairani@mail.com','Jl. Trans Kalimantan Km 15 No. 8, Kel. Marampiau, Kec. Candi Laras Selatan, Tapin, Kalimantan Selatan','2026-11-03 23:54:35','2026-11-03 23:54:35'),(2,3,3,3,'SR-EXC-01-2026-0002','SK-EXC-01-00002','2026-09-25',86.40,'Memuaskan',2026,'Terpenempatan','082151100003','randi-afrijal-maulana@mail.com','Jl. Raya Bungur No. 21, Kel. Linuh, Kec. Bungur, Tapin, Kalimantan Selatan','2026-11-03 23:54:35','2026-11-03 23:54:35'),(3,4,1,4,'SR-SAS-01-2026-0003','SK-SAS-01-00003','2026-06-26',90.80,'Sangat Memuaskan',2026,'Proses Penempatan','082151100001','ety-sri-rahayu@mail.com','Jl. Padat Karya No. 12, Kel. Shabah, Kec. Bungur, Tapin, Kalimantan Selatan','2026-11-03 23:54:35','2026-11-03 23:54:35');
-/*!40000 ALTER TABLE `alumnis` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `cache`
---
-
-DROP TABLE IF EXISTS `cache`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `cache` (
-  `key` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `value` mediumtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `expiration` bigint NOT NULL,
-  PRIMARY KEY (`key`),
-  KEY `cache_expiration_index` (`expiration`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `cache`
---
-
-LOCK TABLES `cache` WRITE;
-/*!40000 ALTER TABLE `cache` DISABLE KEYS */;
-/*!40000 ALTER TABLE `cache` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `cache_locks`
---
-
-DROP TABLE IF EXISTS `cache_locks`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `cache_locks` (
-  `key` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `owner` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `expiration` bigint NOT NULL,
-  PRIMARY KEY (`key`),
-  KEY `cache_locks_expiration_index` (`expiration`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `cache_locks`
---
-
-LOCK TABLES `cache_locks` WRITE;
-/*!40000 ALTER TABLE `cache_locks` DISABLE KEYS */;
-/*!40000 ALTER TABLE `cache_locks` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `failed_jobs`
---
-
-DROP TABLE IF EXISTS `failed_jobs`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `failed_jobs` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `uuid` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `connection` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `queue` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `exception` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `failed_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`),
-  KEY `failed_jobs_connection_queue_failed_at_index` (`connection`,`queue`,`failed_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `failed_jobs`
---
-
-LOCK TABLES `failed_jobs` WRITE;
-/*!40000 ALTER TABLE `failed_jobs` DISABLE KEYS */;
-/*!40000 ALTER TABLE `failed_jobs` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `hasil_tests`
---
-
-DROP TABLE IF EXISTS `hasil_tests`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `hasil_tests` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `pendaftaran_id` bigint unsigned NOT NULL,
-  `nomor_ujian` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `tanggal_ujian` date NOT NULL,
-  `nilai_tulis` decimal(5,2) NOT NULL DEFAULT '0.00',
-  `nilai_praktik` decimal(5,2) NOT NULL DEFAULT '0.00',
-  `nilai_akhir` decimal(5,2) NOT NULL DEFAULT '0.00',
-  `batas_lulus` tinyint unsigned NOT NULL DEFAULT '70',
-  `status` enum('Lulus','Tidak Lulus') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Tidak Lulus',
-  `keterangan` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `hasil_tests_pendaftaran_id_unique` (`pendaftaran_id`),
-  UNIQUE KEY `hasil_tests_nomor_ujian_unique` (`nomor_ujian`),
-  CONSTRAINT `hasil_tests_pendaftaran_id_foreign` FOREIGN KEY (`pendaftaran_id`) REFERENCES `pendaftarans` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `hasil_tests`
---
-
-LOCK TABLES `hasil_tests` WRITE;
-/*!40000 ALTER TABLE `hasil_tests` DISABLE KEYS */;
-INSERT INTO `hasil_tests` VALUES (1,1,'TK-2026-0001','2026-04-07',88.00,92.00,90.40,70,'Lulus','Dinyatakan lulus seleksi kompetensi','2026-11-03 23:54:35','2026-11-03 23:54:35'),(2,2,'TK-2026-0002','2026-09-08',76.00,82.00,79.60,70,'Lulus','Dinyatakan lulus seleksi kompetensi','2026-11-03 23:54:35','2026-11-03 23:54:35'),(3,3,'TK-2026-0003','2026-05-12',84.00,88.00,86.40,70,'Lulus','Dinyatakan lulus seleksi kompetensi','2026-11-03 23:54:35','2026-11-03 23:54:35'),(4,4,'TK-2026-0004','2026-03-03',92.00,90.00,90.80,70,'Lulus','Dinyatakan lulus seleksi kompetensi','2026-11-03 23:54:35','2026-11-03 23:54:35'),(5,6,'TK-2026-0005','2026-08-04',80.00,84.00,82.40,70,'Lulus','Dinyatakan lulus seleksi kompetensi','2026-11-03 23:54:35','2026-11-03 23:54:35'),(6,7,'TK-2026-0006','2026-10-06',78.00,74.00,75.60,70,'Lulus','Dinyatakan lulus seleksi kompetensi','2026-11-03 23:54:35','2026-11-03 23:54:35'),(7,8,'TK-2026-0007','2026-04-07',62.00,58.00,59.60,70,'Tidak Lulus','Belum mencapai batas nilai kelulusan','2026-11-03 23:54:35','2026-11-03 23:54:35');
-/*!40000 ALTER TABLE `hasil_tests` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `job_batches`
---
-
-DROP TABLE IF EXISTS `job_batches`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `job_batches` (
-  `id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `total_jobs` int NOT NULL,
-  `pending_jobs` int NOT NULL,
-  `failed_jobs` int NOT NULL,
-  `failed_job_ids` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `options` mediumtext COLLATE utf8mb4_unicode_ci,
-  `cancelled_at` int DEFAULT NULL,
-  `created_at` int NOT NULL,
-  `finished_at` int DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `job_batches`
---
-
-LOCK TABLES `job_batches` WRITE;
-/*!40000 ALTER TABLE `job_batches` DISABLE KEYS */;
-/*!40000 ALTER TABLE `job_batches` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `jobs`
---
-
-DROP TABLE IF EXISTS `jobs`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `jobs` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `queue` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `attempts` smallint unsigned NOT NULL,
-  `reserved_at` int unsigned DEFAULT NULL,
-  `available_at` int unsigned NOT NULL,
-  `created_at` int unsigned NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `jobs_queue_index` (`queue`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `jobs`
---
-
-LOCK TABLES `jobs` WRITE;
-/*!40000 ALTER TABLE `jobs` DISABLE KEYS */;
-/*!40000 ALTER TABLE `jobs` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `migrations`
---
-
-DROP TABLE IF EXISTS `migrations`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `migrations` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT,
-  `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `batch` int NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `migrations`
---
-
-LOCK TABLES `migrations` WRITE;
-/*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_10_12_000100_create_pelatihans_table',1),(5,'2026_10_12_000110_create_pesertas_table',1),(6,'2026_10_12_000200_create_pendaftarans_table',1),(7,'2026_10_12_000210_create_pendaftaran_berkases_table',1),(8,'2026_10_12_000300_create_hasil_tests_table',1),(9,'2026_10_12_000400_create_peserta_pelatihans_table',1),(10,'2026_10_12_000500_create_alumnis_table',1),(11,'2026_10_12_000600_create_penempatans_table',1);
-/*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `password_reset_tokens`
---
-
-DROP TABLE IF EXISTS `password_reset_tokens`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `password_reset_tokens` (
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `token` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `password_reset_tokens`
---
-
-LOCK TABLES `password_reset_tokens` WRITE;
-/*!40000 ALTER TABLE `password_reset_tokens` DISABLE KEYS */;
-/*!40000 ALTER TABLE `password_reset_tokens` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `pelatihans`
---
-
-DROP TABLE IF EXISTS `pelatihans`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `pelatihans` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `kode_pelatihan` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nama_pelatihan` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `kejuruan` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `bidang` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `instruktur` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `jam_pelatihan` int unsigned NOT NULL DEFAULT '40',
-  `kuota` int unsigned NOT NULL DEFAULT '20',
-  `tanggal_mulai` date NOT NULL,
-  `tanggal_selesai` date NOT NULL,
-  `lokasi` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `deskripsi` text COLLATE utf8mb4_unicode_ci,
-  `status` enum('Rencana','Pelaksanaan','Selesai') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Rencana',
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `pelatihans_kode_pelatihan_unique` (`kode_pelatihan`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `pelatihans`
---
-
-LOCK TABLES `pelatihans` WRITE;
-/*!40000 ALTER TABLE `pelatihans` DISABLE KEYS */;
-INSERT INTO `pelatihans` VALUES (1,'DBT-01','Mengemudi Dam Truck Tronton Ban 10 (Angkatan I)','dam_truck','Operator Alat Berat','Slamet Riyadi',240,16,'2026-04-06','2026-08-14','Balai Desa Pamatang, Kec. Binuang','Teori dan praktik mengemudi dam truck tronton ban 10: pemeriksaan unit, manuver muatan, keselamatan kerja, dan etika berlalu lintas di jalan umum.','Selesai','2026-11-03 23:54:33','2026-11-03 23:54:33'),(2,'DBT-02','Mengemudi Dam Truck Tronton Ban 10 (Angkatan II)','dam_truck','Operator Alat Berat','Slamet Riyadi',240,16,'2026-09-07','2027-01-29','Balai Desa Bangkal, Kec. Bakarangan','Angkatan lanjutan dengan bobot praktik lebih besar, termasuk penguasaan medan kerja tambang dan proyek infrastruktur.','Pelaksanaan','2026-11-03 23:54:33','2026-11-03 23:54:33'),(3,'EXC-01','Pengoperasian Excavator Dasar','excavator','Operator Alat Berat','Ahmad Maulana, S.T',200,16,'2026-05-11','2026-09-25','Balai Desa Lok Tamang, Kec. Lokpaikat','Pengenalan komponen excavator, teknik menggali, meratakan, memuat material, perawatan harian, dan standar K3 operator alat berat.','Selesai','2026-11-03 23:54:33','2026-11-03 23:54:33'),(4,'SAS-01','Kriya Sasirangan Khas Kalimantan Selatan','sasirangan','Kriya Tekstil & Menjahit','Lia Anggraini, S.Pd',160,16,'2026-03-02','2026-06-26','Balai Desa Sambi, Kec. Tapin Tengah','Teknik jelujur (kunci) khas sasirangan, pewarnaan, motif tradisional Kalsel, sampai menjadi kain lembaran dan produk jadi seperti baju dan tas.','Selesai','2026-11-03 23:54:33','2026-11-03 23:54:33'),(5,'KTC-01','Tata Rias Wajah & Perawatan Kecantikan','kecantikan','Tata Rias & Salon','Rina Wati, A.Md',150,16,'2026-08-03','2026-12-18','Balai Desa Waru, Kec. Salam Babaris','Perawatan wajah dan kulit, tata rias sehari-hari hingga acara resmi, hairdo dasar, serta pelayanan pelanggan di salon.','Pelaksanaan','2026-11-03 23:54:33','2026-11-03 23:54:33'),(6,'BKT-01','Perakitan Buket Bunga & Hampers','buket','Kriya Bunga & Hiasan','Dewi Anggraini',120,16,'2026-10-05','2027-01-22','Balai Desa Baringin, Kec. Piani','Merangkai bunga segar dan artificial, memilih bahan pembungkus, mengemas buket serta hampers siap jual untuk acara dan oleh-oleh khas Tapin.','Pelaksanaan','2026-11-03 23:54:33','2026-11-03 23:54:33'),(7,'SAS-02','Kriya Sasirangan Khas Kalimantan Selatan (Angkatan II)','sasirangan','Kriya Tekstil & Menjahit','Lia Anggraini, S.Pd',160,16,'2026-11-16','2027-03-26','Balai Desa Kedawitan, Kec. Candi Laras Selatan','Angkatan kedua dengan tambahan materi pewarnaan alami dan pemasaran produk sasirangan secara daring.','Rencana','2026-11-03 23:54:33','2026-11-03 23:54:33');
-/*!40000 ALTER TABLE `pelatihans` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `pendaftaran_berkases`
---
-
-DROP TABLE IF EXISTS `pendaftaran_berkases`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `pendaftaran_berkases` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `pendaftaran_id` bigint unsigned NOT NULL,
-  `jenis` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nama_file` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `ukuran` int unsigned NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `pendaftaran_berkases_pendaftaran_id_jenis_unique` (`pendaftaran_id`,`jenis`),
-  CONSTRAINT `pendaftaran_berkases_pendaftaran_id_foreign` FOREIGN KEY (`pendaftaran_id`) REFERENCES `pendaftarans` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=62 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `pendaftaran_berkases`
---
-
-LOCK TABLES `pendaftaran_berkases` WRITE;
-/*!40000 ALTER TABLE `pendaftaran_berkases` DISABLE KEYS */;
-INSERT INTO `pendaftaran_berkases` VALUES (1,1,'ktp','ahmad-hairani-ktp.png','pendaftaran/1/ktp-r71NaPKt.png',3560,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(2,1,'kk','ahmad-hairani-kk.png','pendaftaran/1/kk-U5pZJGcG.png',3684,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(3,1,'ijazah','ahmad-hairani-ijazah.png','pendaftaran/1/ijazah-m1MacwH2.png',3704,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(4,1,'ak1','ahmad-hairani-ak1.png','pendaftaran/1/ak1-7DCGTVFE.png',3762,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(5,1,'pas_foto','ahmad-hairani-pas-foto.png','pendaftaran/1/pas-foto-UGLNje11.png',3614,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(6,1,'surat_sehat','ahmad-hairani-surat-sehat.png','pendaftaran/1/surat-sehat-CiciEEyJ.png',3594,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(7,1,'sim_b2','ahmad-hairani-sim-b2.png','pendaftaran/1/sim-b2-TGBPWfXc.png',3676,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(8,2,'ktp','ahmad-hairani-ktp.png','pendaftaran/2/ktp-3tQadWks.png',3560,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(9,2,'kk','ahmad-hairani-kk.png','pendaftaran/2/kk-YKEXkPjb.png',3684,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(10,2,'ijazah','ahmad-hairani-ijazah.png','pendaftaran/2/ijazah-TAI79W3v.png',3704,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(11,2,'ak1','ahmad-hairani-ak1.png','pendaftaran/2/ak1-9rVzdBMf.png',3762,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(12,2,'pas_foto','ahmad-hairani-pas-foto.png','pendaftaran/2/pas-foto-0f4U346s.png',3614,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(13,2,'surat_sehat','ahmad-hairani-surat-sehat.png','pendaftaran/2/surat-sehat-ouEgGfay.png',3594,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(14,2,'sim_b2','ahmad-hairani-sim-b2.png','pendaftaran/2/sim-b2-uGibpJlE.png',3676,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(15,3,'ktp','randi-afrijal-maulana-ktp.png','pendaftaran/3/ktp-BQcm3LIO.png',3674,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(16,3,'kk','randi-afrijal-maulana-kk.png','pendaftaran/3/kk-7NCoBb3p.png',3797,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(17,3,'ijazah','randi-afrijal-maulana-ijazah.png','pendaftaran/3/ijazah-nIQmZNs1.png',3816,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(18,3,'ak1','randi-afrijal-maulana-ak1.png','pendaftaran/3/ak1-RO7c9axd.png',3874,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(19,3,'pas_foto','randi-afrijal-maulana-pas-foto.png','pendaftaran/3/pas-foto-pE8rHgFJ.png',3728,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(20,3,'surat_sehat','randi-afrijal-maulana-surat-sehat.png','pendaftaran/3/surat-sehat-TdEJ2CwU.png',3708,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(21,3,'skck','randi-afrijal-maulana-skck.png','pendaftaran/3/skck-YioFshqD.png',3922,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(22,4,'ktp','ety-sri-rahayu-ktp.png','pendaftaran/4/ktp-Wl1q8nvD.png',3585,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(23,4,'kk','ety-sri-rahayu-kk.png','pendaftaran/4/kk-KVwuNEA3.png',3712,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(24,4,'ijazah','ety-sri-rahayu-ijazah.png','pendaftaran/4/ijazah-EOEqmNAo.png',3731,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(25,4,'ak1','ety-sri-rahayu-ak1.png','pendaftaran/4/ak1-YzlYEHBp.png',3789,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(26,4,'pas_foto','ety-sri-rahayu-pas-foto.png','pendaftaran/4/pas-foto-CTyKPYvL.png',3638,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(27,4,'izin_ortu','ety-sri-rahayu-izin-ortu.png','pendaftaran/4/izin-ortu-kUvZwWFG.png',3739,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(28,5,'ktp','ety-sri-rahayu-ktp.png','pendaftaran/5/ktp-j5CnPsGx.png',3585,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(29,5,'kk','ety-sri-rahayu-kk.png','pendaftaran/5/kk-NXmNB2BV.png',3712,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(30,5,'ijazah','ety-sri-rahayu-ijazah.png','pendaftaran/5/ijazah-gfsclY5u.png',3731,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(31,5,'ak1','ety-sri-rahayu-ak1.png','pendaftaran/5/ak1-fJt5TGT9.png',3789,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(32,5,'pas_foto','ety-sri-rahayu-pas-foto.png','pendaftaran/5/pas-foto-w79X3Hgn.png',3638,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(33,5,'izin_ortu','ety-sri-rahayu-izin-ortu.png','pendaftaran/5/izin-ortu-lIEefXkD.png',3739,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(34,6,'ktp','eni-wahyuni-ktp.png','pendaftaran/6/ktp-lih48XnM.png',3527,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(35,6,'kk','eni-wahyuni-kk.png','pendaftaran/6/kk-orBnb4jj.png',3652,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(36,6,'ijazah','eni-wahyuni-ijazah.png','pendaftaran/6/ijazah-FTYQr8Tx.png',3671,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(37,6,'ak1','eni-wahyuni-ak1.png','pendaftaran/6/ak1-hPjHQ2cJ.png',3730,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(38,6,'pas_foto','eni-wahyuni-pas-foto.png','pendaftaran/6/pas-foto-WadU2wQ1.png',3582,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(39,6,'surat_sehat','eni-wahyuni-surat-sehat.png','pendaftaran/6/surat-sehat-4hofGk3L.png',3561,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(40,6,'izin_ortu','eni-wahyuni-izin-ortu.png','pendaftaran/6/izin-ortu-Bm6BqJyF.png',3681,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(41,7,'ktp','nadiatul-ikrimah-ktp.png','pendaftaran/7/ktp-6Nczn6X3.png',3610,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(42,7,'kk','nadiatul-ikrimah-kk.png','pendaftaran/7/kk-Ndkewyoq.png',3734,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(43,7,'ijazah','nadiatul-ikrimah-ijazah.png','pendaftaran/7/ijazah-585cETan.png',3754,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(44,7,'ak1','nadiatul-ikrimah-ak1.png','pendaftaran/7/ak1-zIxB0agR.png',3814,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(45,7,'pas_foto','nadiatul-ikrimah-pas-foto.png','pendaftaran/7/pas-foto-NuYBLe7u.png',3666,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(46,7,'izin_ortu','nadiatul-ikrimah-izin-ortu.png','pendaftaran/7/izin-ortu-y0ngLhSF.png',3763,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(47,7,'portofolio','nadiatul-ikrimah-portofolio.png','pendaftaran/7/portofolio-G83bIpho.png',3674,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(48,8,'ktp','eni-wahyuni-ktp.png','pendaftaran/8/ktp-C2fZypoI.png',3527,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(49,8,'kk','eni-wahyuni-kk.png','pendaftaran/8/kk-bmYa27xw.png',3652,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(50,8,'ijazah','eni-wahyuni-ijazah.png','pendaftaran/8/ijazah-i6tbzC1k.png',3671,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(51,8,'ak1','eni-wahyuni-ak1.png','pendaftaran/8/ak1-8EmMrMFz.png',3730,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(52,8,'pas_foto','eni-wahyuni-pas-foto.png','pendaftaran/8/pas-foto-yiV4jDMB.png',3582,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(53,8,'surat_sehat','eni-wahyuni-surat-sehat.png','pendaftaran/8/surat-sehat-h6yOU4RF.png',3561,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(54,8,'sim_b2','eni-wahyuni-sim-b2.png','pendaftaran/8/sim-b2-lLXxEGg0.png',3641,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(55,9,'ktp','nadiatul-ikrimah-ktp.png','pendaftaran/9/ktp-eKd3mVBK.png',3610,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(56,9,'kk','nadiatul-ikrimah-kk.png','pendaftaran/9/kk-Ojq1sEYa.png',3734,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(57,9,'ijazah','nadiatul-ikrimah-ijazah.png','pendaftaran/9/ijazah-hAUiBQUT.png',3754,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(58,9,'ak1','nadiatul-ikrimah-ak1.png','pendaftaran/9/ak1-VJ1C6AaE.png',3814,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(59,9,'pas_foto','nadiatul-ikrimah-pas-foto.png','pendaftaran/9/pas-foto-0SlzHNnh.png',3666,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(60,9,'surat_sehat','nadiatul-ikrimah-surat-sehat.png','pendaftaran/9/surat-sehat-qORxE1vF.png',3645,'2026-11-03 23:54:36','2026-11-03 23:54:36'),(61,9,'sim_b2','nadiatul-ikrimah-sim-b2.png','pendaftaran/9/sim-b2-gw3oF0SI.png',3727,'2026-11-03 23:54:36','2026-11-03 23:54:36');
-/*!40000 ALTER TABLE `pendaftaran_berkases` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `pendaftarans`
---
-
-DROP TABLE IF EXISTS `pendaftarans`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `pendaftarans` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `nomor_pendaftaran` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `peserta_id` bigint unsigned NOT NULL,
-  `pelatihan_id` bigint unsigned NOT NULL,
-  `tanggal_daftar` date NOT NULL,
-  `status` enum('Disetujui','Ditolak') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Disetujui',
-  `catatan` text COLLATE utf8mb4_unicode_ci,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `pendaftarans_peserta_id_pelatihan_id_unique` (`peserta_id`,`pelatihan_id`),
-  UNIQUE KEY `pendaftarans_nomor_pendaftaran_unique` (`nomor_pendaftaran`),
-  KEY `pendaftarans_pelatihan_id_foreign` (`pelatihan_id`),
-  CONSTRAINT `pendaftarans_pelatihan_id_foreign` FOREIGN KEY (`pelatihan_id`) REFERENCES `pelatihans` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `pendaftarans_peserta_id_foreign` FOREIGN KEY (`peserta_id`) REFERENCES `pesertas` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `pendaftarans`
---
-
-LOCK TABLES `pendaftarans` WRITE;
-/*!40000 ALTER TABLE `pendaftarans` DISABLE KEYS */;
-INSERT INTO `pendaftarans` VALUES (1,'PK-202604-0001',2,1,'2026-03-16','Disetujui','Berkas lengkap, peserta lolos seleksi administrasi.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(2,'PK-202609-0002',2,2,'2026-08-17','Disetujui','Berkas lengkap, peserta lolos seleksi administrasi.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(3,'PK-202605-0003',3,3,'2026-04-20','Disetujui','Berkas lengkap, peserta lolos seleksi administrasi.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(4,'PK-202603-0004',1,4,'2026-02-09','Disetujui','Berkas lengkap, peserta lolos seleksi administrasi.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(5,'PK-202611-0005',1,7,'2026-10-26','Disetujui','Berkas lengkap, peserta lolos seleksi administrasi.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(6,'PK-202608-0006',4,5,'2026-07-13','Disetujui','Berkas lengkap, peserta lolos seleksi administrasi.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(7,'PK-202610-0007',5,6,'2026-09-14','Disetujui','Berkas lengkap, peserta lolos seleksi administrasi.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(8,'PK-202604-0008',4,1,'2026-03-16','Disetujui','Berkas lengkap, peserta lolos seleksi administrasi.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(9,'PK-202604-0009',5,1,'2026-03-16','Ditolak','NIK pada formulir tidak cocok dengan KTP yang dilampirkan, silakan daftar ulang.','2026-11-03 23:54:35','2026-11-03 23:54:35');
-/*!40000 ALTER TABLE `pendaftarans` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `penempatans`
---
-
+DROP TABLE IF EXISTS `penjajakan_rapat`;
+DROP TABLE IF EXISTS `penjajakans`;
+DROP TABLE IF EXISTS `kehadirans`;
+DROP TABLE IF EXISTS `pertemuans`;
+DROP TABLE IF EXISTS `tindak_lanjuts`;
+DROP TABLE IF EXISTS `rapat_alumni`;
+DROP TABLE IF EXISTS `rapats`;
 DROP TABLE IF EXISTS `penempatans`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `penempatans` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `nomor_penempatan` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `alumni_id` bigint unsigned NOT NULL,
-  `peserta_id` bigint unsigned NOT NULL,
-  `nama_perusahaan` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `jabatan` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `lokasi_kerja` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `tanggal_penempatan` date NOT NULL,
-  `tanggal_akhir_kontrak` date DEFAULT NULL,
-  `skema` enum('Kontrak','Tetap','Magang Berbayar','Outsourcing') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Kontrak',
-  `status` enum('Diproses','Ditempatkan','Bekerja','Selesai Kontrak') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Diproses',
-  `penanggung_jawab` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `catatan` text COLLATE utf8mb4_unicode_ci,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `penempatans_nomor_penempatan_unique` (`nomor_penempatan`),
-  KEY `penempatans_alumni_id_foreign` (`alumni_id`),
-  KEY `penempatans_peserta_id_foreign` (`peserta_id`),
-  CONSTRAINT `penempatans_alumni_id_foreign` FOREIGN KEY (`alumni_id`) REFERENCES `alumnis` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `penempatans_peserta_id_foreign` FOREIGN KEY (`peserta_id`) REFERENCES `pesertas` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `penempatans`
---
-
-LOCK TABLES `penempatans` WRITE;
-/*!40000 ALTER TABLE `penempatans` DISABLE KEYS */;
-INSERT INTO `penempatans` VALUES (1,'TP-2026-0001',1,2,'CV Karya Alta Konstruksi','Pengemudi Dump Truck','Rantau, Kalimantan Selatan','2026-08-28','2027-08-14','Tetap','Bekerja','Petugas Penempatan Kerja','Ditempatkan melalui MoU antara Disnaker Kabupaten Tapin dan dunia usaha.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(2,'TP-2026-0002',2,3,'PT Tambang Banua Sejahtera','Operator Excavator','Rantau, Kalimantan Selatan','2026-10-09','2027-09-25','Kontrak','Ditempatkan','Petugas Penempatan Kerja','Ditempatkan melalui MoU antara Disnaker Kabupaten Tapin dan dunia usaha.','2026-11-03 23:54:35','2026-11-03 23:54:35'),(3,'TP-2026-0003',3,1,'Kelompok Sasirangan Mawar Banci','Pengrajin Sasirangan','Rantau, Kalimantan Selatan','2026-07-10','2027-06-26','Kontrak','Diproses','Petugas Penempatan Kerja','Menunggu pencocokan berkas dengan perusahaan pasangan.','2026-11-03 23:54:35','2026-11-03 23:54:35');
-/*!40000 ALTER TABLE `penempatans` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `peserta_pelatihans`
---
-
+DROP TABLE IF EXISTS `alumnis`;
 DROP TABLE IF EXISTS `peserta_pelatihans`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `peserta_pelatihans` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `nomor_induk` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `hasil_test_id` bigint unsigned NOT NULL,
-  `pelatihan_id` bigint unsigned NOT NULL,
-  `peserta_id` bigint unsigned NOT NULL,
-  `rombel` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `tanggal_masuk` date NOT NULL,
-  `kehadiran` decimal(5,2) NOT NULL DEFAULT '0.00',
-  `status` enum('Aktif','Selesai','Keluar') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Aktif',
-  `catatan` text COLLATE utf8mb4_unicode_ci,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `peserta_pelatihans_nomor_induk_unique` (`nomor_induk`),
-  UNIQUE KEY `peserta_pelatihans_hasil_test_id_unique` (`hasil_test_id`),
-  KEY `peserta_pelatihans_pelatihan_id_foreign` (`pelatihan_id`),
-  KEY `peserta_pelatihans_peserta_id_foreign` (`peserta_id`),
-  CONSTRAINT `peserta_pelatihans_hasil_test_id_foreign` FOREIGN KEY (`hasil_test_id`) REFERENCES `hasil_tests` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `peserta_pelatihans_pelatihan_id_foreign` FOREIGN KEY (`pelatihan_id`) REFERENCES `pelatihans` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `peserta_pelatihans_peserta_id_foreign` FOREIGN KEY (`peserta_id`) REFERENCES `pesertas` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `peserta_pelatihans`
---
-
-LOCK TABLES `peserta_pelatihans` WRITE;
-/*!40000 ALTER TABLE `peserta_pelatihans` DISABLE KEYS */;
-INSERT INTO `peserta_pelatihans` VALUES (1,'DBT-01-001',1,1,2,'A','2026-04-06',96.00,'Selesai','Menyelesaikan seluruh materi dan proyek akhir','2026-11-03 23:54:35','2026-11-03 23:54:35'),(2,'DBT-02-001',2,2,2,'A','2026-09-07',82.00,'Aktif',NULL,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(3,'EXC-01-001',3,3,3,'A','2026-05-11',96.00,'Selesai','Menyelesaikan seluruh materi dan proyek akhir','2026-11-03 23:54:35','2026-11-03 23:54:35'),(4,'SAS-01-001',4,4,1,'A','2026-03-02',96.00,'Selesai','Menyelesaikan seluruh materi dan proyek akhir','2026-11-03 23:54:35','2026-11-03 23:54:35'),(5,'KTC-01-001',5,5,4,'A','2026-08-03',82.00,'Aktif',NULL,'2026-11-03 23:54:35','2026-11-03 23:54:35'),(6,'BKT-01-001',6,6,5,'A','2026-10-05',82.00,'Aktif',NULL,'2026-11-03 23:54:35','2026-11-03 23:54:35');
-/*!40000 ALTER TABLE `peserta_pelatihans` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `pesertas`
---
-
+DROP TABLE IF EXISTS `pendaftaran_berkases`;
+DROP TABLE IF EXISTS `pendaftarans`;
 DROP TABLE IF EXISTS `pesertas`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `pesertas` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `user_id` bigint unsigned NOT NULL,
-  `nik` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nama_lengkap` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `tempat_lahir` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `tanggal_lahir` date NOT NULL,
-  `jenis_kelamin` enum('L','P') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `pendidikan_terakhir` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `program_studi` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `no_hp` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `alamat` text COLLATE utf8mb4_unicode_ci,
-  `kelurahan` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `kecamatan` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `kota` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `provinsi` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `pesertas_user_id_unique` (`user_id`),
-  UNIQUE KEY `pesertas_nik_unique` (`nik`),
-  CONSTRAINT `pesertas_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `pesertas`
---
-
-LOCK TABLES `pesertas` WRITE;
-/*!40000 ALTER TABLE `pesertas` DISABLE KEYS */;
-INSERT INTO `pesertas` VALUES (1,3,'6305021403980001','Ety Sri Rahayu','Rantau','1998-03-14','P','SMK','Tata Busana','082151100001','Jl. Padat Karya No. 12','Shabah','Bungur','Tapin','Kalimantan Selatan','2026-11-03 23:54:33','2026-11-03 23:54:33'),(2,4,'6305052201950002','Ahmad Hairani','Rantau','1995-01-22','L','SMA','IPA','082151100002','Jl. Trans Kalimantan Km 15 No. 8','Marampiau','Candi Laras Selatan','Tapin','Kalimantan Selatan','2026-11-03 23:54:34','2026-11-03 23:54:34'),(3,5,'6305021708000003','Randi Afrijal Maulana','Bungur','2000-08-17','L','SMK','Teknik Kendaraan Ringan','082151100003','Jl. Raya Bungur No. 21','Linuh','Bungur','Tapin','Kalimantan Selatan','2026-11-03 23:54:34','2026-11-03 23:54:34'),(4,6,'6305011106010004','Eni Wahyuni','Rantau','2001-06-11','P','SMK','Tata Kecantikan','082151100004','Jl. A. Yani Km 2 No. 30','Banua Hanyar','Tapin Utara','Tapin','Kalimantan Selatan','2026-11-03 23:54:34','2026-11-03 23:54:34'),(5,7,'6305012702030005','Nadiatul Ikrimah','Margasari','2003-02-27','P','SMK','Bisnis Daring dan Pemasaran','082151100005','Jl. Pasar Baru No. 4','Lumbu Raya','Tapin Utara','Tapin','Kalimantan Selatan','2026-11-03 23:54:35','2026-11-03 23:54:35');
-/*!40000 ALTER TABLE `pesertas` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `sessions`
---
-
+DROP TABLE IF EXISTS `pelatihans`;
+DROP TABLE IF EXISTS `pelatihs`;
+DROP TABLE IF EXISTS `failed_jobs`;
+DROP TABLE IF EXISTS `job_batches`;
+DROP TABLE IF EXISTS `jobs`;
+DROP TABLE IF EXISTS `cache_locks`;
+DROP TABLE IF EXISTS `cache`;
 DROP TABLE IF EXISTS `sessions`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `sessions` (
-  `id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `user_id` bigint unsigned DEFAULT NULL,
-  `ip_address` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `user_agent` text COLLATE utf8mb4_unicode_ci,
-  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `last_activity` int NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `sessions_user_id_index` (`user_id`),
-  KEY `sessions_last_activity_index` (`last_activity`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `sessions`
---
-
-LOCK TABLES `sessions` WRITE;
-/*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
-/*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `users`
---
-
+DROP TABLE IF EXISTS `password_reset_tokens`;
 DROP TABLE IF EXISTS `users`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `users` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email_verified_at` timestamp NULL DEFAULT NULL,
-  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `role` enum('admin','peserta') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'peserta',
-  `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `users_email_unique` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `users`
---
+create table `users` (`id` bigint unsigned not null auto_increment primary key, `name` varchar(255) not null, `email` varchar(255) not null, `email_verified_at` timestamp null, `password` varchar(255) not null, `role` enum('admin', 'petugas') not null default 'petugas', `remember_token` varchar(100) null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `users` add unique `users_email_unique`(`email`);
+create table `password_reset_tokens` (`email` varchar(255) not null, `token` varchar(255) not null, `created_at` timestamp null, primary key (`email`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+create table `sessions` (`id` varchar(255) not null, `user_id` bigint unsigned null, `ip_address` varchar(45) null, `user_agent` text null, `payload` longtext not null, `last_activity` int not null, primary key (`id`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `sessions` add index `sessions_user_id_index`(`user_id`);
+alter table `sessions` add index `sessions_last_activity_index`(`last_activity`);
+create table `cache` (`key` varchar(255) not null, `value` mediumtext not null, `expiration` bigint not null, primary key (`key`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `cache` add index `cache_expiration_index`(`expiration`);
+create table `cache_locks` (`key` varchar(255) not null, `owner` varchar(255) not null, `expiration` bigint not null, primary key (`key`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `cache_locks` add index `cache_locks_expiration_index`(`expiration`);
+create table `jobs` (`id` bigint unsigned not null auto_increment primary key, `queue` varchar(255) not null, `payload` longtext not null, `attempts` smallint unsigned not null, `reserved_at` int unsigned null, `available_at` int unsigned not null, `created_at` int unsigned not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `jobs` add index `jobs_queue_index`(`queue`);
+create table `job_batches` (`id` varchar(255) not null, `name` varchar(255) not null, `total_jobs` int not null, `pending_jobs` int not null, `failed_jobs` int not null, `failed_job_ids` longtext not null, `options` mediumtext null, `cancelled_at` int null, `created_at` int not null, `finished_at` int null, primary key (`id`)) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+create table `failed_jobs` (`id` bigint unsigned not null auto_increment primary key, `uuid` varchar(255) not null, `connection` varchar(255) not null, `queue` varchar(255) not null, `payload` longtext not null, `exception` longtext not null, `failed_at` timestamp not null default CURRENT_TIMESTAMP) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `failed_jobs` add index `failed_jobs_connection_queue_failed_at_index`(`connection`, `queue`, `failed_at`);
+alter table `failed_jobs` add unique `failed_jobs_uuid_unique`(`uuid`);
+create table `pelatihs` (`id` bigint unsigned not null auto_increment primary key, `nama` varchar(255) not null, `bidang_keahlian` varchar(255) not null, `no_hp` varchar(20) null, `asal` enum('Instruktur Dinas', 'Lembaga atau Perusahaan', 'Tenaga Ahli') not null default 'Instruktur Dinas', `nama_lembaga` varchar(255) null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+create table `pelatihans` (`id` bigint unsigned not null auto_increment primary key, `kode_pelatihan` varchar(255) not null, `nama_pelatihan` varchar(255) not null, `kejuruan` varchar(20) null, `bidang` varchar(255) not null, `pelatih_id` bigint unsigned null, `jam_pelatihan` int unsigned not null default '40', `kuota` int unsigned not null default '20', `jumlah_pertemuan` tinyint unsigned not null default '4', `minimal_hadir` tinyint unsigned not null default '3', `rekap_pelatih` varchar(255) null, `rekap_diunggah_pada` timestamp null, `rekap_diunggah_oleh` bigint unsigned null, `tanggal_mulai` date not null, `tanggal_selesai` date not null, `lokasi` varchar(255) null, `deskripsi` text null, `status` enum('Rencana', 'Pelaksanaan', 'Selesai') not null default 'Rencana', `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `pelatihans` add constraint `pelatihans_pelatih_id_foreign` foreign key (`pelatih_id`) references `pelatihs` (`id`) on delete set null;
+alter table `pelatihans` add constraint `pelatihans_rekap_diunggah_oleh_foreign` foreign key (`rekap_diunggah_oleh`) references `users` (`id`) on delete set null;
+alter table `pelatihans` add unique `pelatihans_kode_pelatihan_unique`(`kode_pelatihan`);
+create table `pesertas` (`id` bigint unsigned not null auto_increment primary key, `nik` varchar(16) not null, `nama_lengkap` varchar(255) not null, `tempat_lahir` varchar(255) not null, `tanggal_lahir` date not null, `jenis_kelamin` enum('L', 'P') not null, `pendidikan_terakhir` varchar(255) not null, `program_studi` varchar(255) null, `no_hp` varchar(20) null, `alamat` text null, `kelurahan` varchar(255) null, `kecamatan` varchar(255) null, `kota` varchar(255) null, `provinsi` varchar(255) null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `pesertas` add unique `pesertas_nik_unique`(`nik`);
+create table `pendaftarans` (`id` bigint unsigned not null auto_increment primary key, `nomor_pendaftaran` varchar(255) not null, `peserta_id` bigint unsigned not null, `pelatihan_id` bigint unsigned not null, `tanggal_daftar` date not null, `petugas_id` bigint unsigned null, `cara_dihubungi` enum('WhatsApp', 'Telepon', 'SMS') not null default 'WhatsApp', `kontak_dihubungi` varchar(255) null, `dihubungi_pada` timestamp null, `catatan` text null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `pendaftarans` add constraint `pendaftarans_peserta_id_foreign` foreign key (`peserta_id`) references `pesertas` (`id`) on delete cascade;
+alter table `pendaftarans` add constraint `pendaftarans_pelatihan_id_foreign` foreign key (`pelatihan_id`) references `pelatihans` (`id`) on delete cascade;
+alter table `pendaftarans` add constraint `pendaftarans_petugas_id_foreign` foreign key (`petugas_id`) references `users` (`id`) on delete set null;
+alter table `pendaftarans` add unique `pendaftarans_peserta_id_pelatihan_id_unique`(`peserta_id`, `pelatihan_id`);
+alter table `pendaftarans` add unique `pendaftarans_nomor_pendaftaran_unique`(`nomor_pendaftaran`);
+create table `pendaftaran_berkases` (`id` bigint unsigned not null auto_increment primary key, `pendaftaran_id` bigint unsigned not null, `jenis` varchar(60) not null, `nama_file` varchar(150) not null, `path` varchar(255) not null, `ukuran` int unsigned not null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `pendaftaran_berkases` add constraint `pendaftaran_berkases_pendaftaran_id_foreign` foreign key (`pendaftaran_id`) references `pendaftarans` (`id`) on delete cascade;
+alter table `pendaftaran_berkases` add unique `pendaftaran_berkases_pendaftaran_id_jenis_unique`(`pendaftaran_id`, `jenis`);
+create table `peserta_pelatihans` (`id` bigint unsigned not null auto_increment primary key, `nomor_induk` varchar(255) not null, `pendaftaran_id` bigint unsigned not null, `pelatihan_id` bigint unsigned not null, `peserta_id` bigint unsigned not null, `rombel` varchar(255) null, `tanggal_masuk` date not null, `status` enum('Aktif', 'Selesai', 'Tidak Lulus', 'Keluar') not null default 'Aktif', `praktik_akhir` enum('Kompeten', 'Belum Kompeten') null, `catatan` text null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `peserta_pelatihans` add constraint `peserta_pelatihans_pendaftaran_id_foreign` foreign key (`pendaftaran_id`) references `pendaftarans` (`id`) on delete cascade;
+alter table `peserta_pelatihans` add constraint `peserta_pelatihans_pelatihan_id_foreign` foreign key (`pelatihan_id`) references `pelatihans` (`id`) on delete cascade;
+alter table `peserta_pelatihans` add constraint `peserta_pelatihans_peserta_id_foreign` foreign key (`peserta_id`) references `pesertas` (`id`) on delete cascade;
+alter table `peserta_pelatihans` add unique `peserta_pelatihans_nomor_induk_unique`(`nomor_induk`);
+alter table `peserta_pelatihans` add unique `peserta_pelatihans_pendaftaran_id_unique`(`pendaftaran_id`);
+create table `alumnis` (`id` bigint unsigned not null auto_increment primary key, `peserta_pelatihan_id` bigint unsigned not null, `peserta_id` bigint unsigned not null, `pelatihan_id` bigint unsigned not null, `nomor_sertifikat` varchar(255) not null, `nomor_ijazah` varchar(255) null, `tanggal_lulus` date not null, `tahun_lulus` smallint unsigned not null, `status_alumni` enum('Belum Bekerja', 'Proses Penempatan', 'Terpenempatan', 'Bekerja Mandiri') not null default 'Belum Bekerja', `no_hp_aktif` varchar(20) null, `email_aktif` varchar(255) null, `alamat_domisili` text null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `alumnis` add constraint `alumnis_peserta_pelatihan_id_foreign` foreign key (`peserta_pelatihan_id`) references `peserta_pelatihans` (`id`) on delete cascade;
+alter table `alumnis` add constraint `alumnis_peserta_id_foreign` foreign key (`peserta_id`) references `pesertas` (`id`) on delete cascade;
+alter table `alumnis` add constraint `alumnis_pelatihan_id_foreign` foreign key (`pelatihan_id`) references `pelatihans` (`id`) on delete cascade;
+alter table `alumnis` add unique `alumnis_peserta_pelatihan_id_unique`(`peserta_pelatihan_id`);
+alter table `alumnis` add unique `alumnis_nomor_sertifikat_unique`(`nomor_sertifikat`);
+alter table `alumnis` add unique `alumnis_nomor_ijazah_unique`(`nomor_ijazah`);
+create table `penempatans` (`id` bigint unsigned not null auto_increment primary key, `nomor_penempatan` varchar(255) not null, `alumni_id` bigint unsigned not null, `peserta_id` bigint unsigned not null, `nama_perusahaan` varchar(255) null, `alamat_perusahaan` text null, `kontak_perusahaan` varchar(255) null, `lowongan` text null, `jabatan` varchar(255) null, `lokasi_kerja` varchar(255) null, `tanggal_penempatan` date null, `tanggal_akhir_kontrak` date null, `skema` enum('Kontrak', 'Tetap', 'Magang Berbayar', 'Outsourcing') null, `status` enum('Belum Bekerja', 'Diproses', 'Ditempatkan', 'Bekerja', 'Selesai Kontrak') not null default 'Belum Bekerja', `sumber_informasi` enum('Rujukan Dinas', 'Konfirmasi Perusahaan', 'Laporan Alumni') null, `penanggung_jawab` varchar(255) null, `catatan` text null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `penempatans` add constraint `penempatans_alumni_id_foreign` foreign key (`alumni_id`) references `alumnis` (`id`) on delete cascade;
+alter table `penempatans` add constraint `penempatans_peserta_id_foreign` foreign key (`peserta_id`) references `pesertas` (`id`) on delete cascade;
+alter table `penempatans` add unique `penempatans_nomor_penempatan_unique`(`nomor_penempatan`);
+create table `rapats` (`id` bigint unsigned not null auto_increment primary key, `tanggal` date not null, `tempat` varchar(255) not null, `agenda` varchar(255) not null, `perusahaan_hadir` text null, `hasil` text null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+create table `rapat_alumni` (`id` bigint unsigned not null auto_increment primary key, `rapat_id` bigint unsigned not null, `alumni_id` bigint unsigned not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `rapat_alumni` add constraint `rapat_alumni_rapat_id_foreign` foreign key (`rapat_id`) references `rapats` (`id`) on delete cascade;
+alter table `rapat_alumni` add constraint `rapat_alumni_alumni_id_foreign` foreign key (`alumni_id`) references `alumnis` (`id`) on delete cascade;
+alter table `rapat_alumni` add unique `rapat_alumni_rapat_id_alumni_id_unique`(`rapat_id`, `alumni_id`);
+create table `tindak_lanjuts` (`id` bigint unsigned not null auto_increment primary key, `alumni_id` bigint unsigned not null, `tanggal` date not null, `cara` enum('WhatsApp', 'Email') not null, `status_kerja` enum('Belum Bekerja', 'Proses Penempatan', 'Terpenempatan', 'Bekerja Mandiri') not null, `catatan` text null, `petugas_id` bigint unsigned null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `tindak_lanjuts` add constraint `tindak_lanjuts_alumni_id_foreign` foreign key (`alumni_id`) references `alumnis` (`id`) on delete cascade;
+alter table `tindak_lanjuts` add constraint `tindak_lanjuts_petugas_id_foreign` foreign key (`petugas_id`) references `users` (`id`) on delete set null;
+create table `pertemuans` (`id` bigint unsigned not null auto_increment primary key, `pelatihan_id` bigint unsigned not null, `nomor` tinyint unsigned not null, `tanggal` date not null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `pertemuans` add constraint `pertemuans_pelatihan_id_foreign` foreign key (`pelatihan_id`) references `pelatihans` (`id`) on delete cascade;
+alter table `pertemuans` add unique `pertemuans_pelatihan_id_nomor_unique`(`pelatihan_id`, `nomor`);
+create table `kehadirans` (`id` bigint unsigned not null auto_increment primary key, `pertemuan_id` bigint unsigned not null, `peserta_pelatihan_id` bigint unsigned not null, `status` enum('Hadir', 'Tidak Hadir') not null default 'Hadir', `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `kehadirans` add constraint `kehadirans_pertemuan_id_foreign` foreign key (`pertemuan_id`) references `pertemuans` (`id`) on delete cascade;
+alter table `kehadirans` add constraint `kehadirans_peserta_pelatihan_id_foreign` foreign key (`peserta_pelatihan_id`) references `peserta_pelatihans` (`id`) on delete cascade;
+alter table `kehadirans` add unique `kehadirans_pertemuan_id_peserta_pelatihan_id_unique`(`pertemuan_id`, `peserta_pelatihan_id`);
+create table `penjajakans` (`id` bigint unsigned not null auto_increment primary key, `nama_perusahaan` varchar(255) not null, `bidang_usaha` varchar(255) null, `alamat` varchar(255) null, `nama_kontak` varchar(255) null, `no_hp` varchar(255) null, `tanggal_penjajakan` date not null, `cara_tahu` enum('Survei Lapangan', 'Surat atau Undangan', 'Rujukan Alumni', 'Rapat Penempatan', 'Datang Langsung', 'Lainnya') not null default 'Survei Lapangan', `lowongan` text null, `catatan` text null, `petugas_id` bigint unsigned null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `penjajakans` add constraint `penjajakans_petugas_id_foreign` foreign key (`petugas_id`) references `users` (`id`) on delete set null;
+create table `penjajakan_rapat` (`id` bigint unsigned not null auto_increment primary key, `rapat_id` bigint unsigned not null, `penjajakan_id` bigint unsigned not null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+alter table `penjajakan_rapat` add constraint `penjajakan_rapat_rapat_id_foreign` foreign key (`rapat_id`) references `rapats` (`id`) on delete cascade;
+alter table `penjajakan_rapat` add constraint `penjajakan_rapat_penjajakan_id_foreign` foreign key (`penjajakan_id`) references `penjajakans` (`id`) on delete cascade;
+alter table `penjajakan_rapat` add unique `penjajakan_rapat_rapat_id_penjajakan_id_unique`(`rapat_id`, `penjajakan_id`);
 
-LOCK TABLES `users` WRITE;
-/*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Ayanti','ayanti@disnaker.go.id',NULL,'$2y$12$H7dD2ZQ2LBnjv/mCIOVM9eU9HS3tcSTVgsx6We71ztmiNqNqx5Kky','admin',NULL,'2026-11-03 23:54:33','2026-11-03 23:54:33'),(2,'Petugas Penempatan Kerja','operator@disnaker.go.id',NULL,'$2y$12$29cmU3N2MyyamR4Xb/FENOUM/FTcN57wtCM0IbeOPhBfTpzPikqhC','admin',NULL,'2026-11-03 23:54:33','2026-11-03 23:54:33'),(3,'Ety Sri Rahayu','ety-sri-rahayu@mail.com',NULL,'$2y$12$zgTfPnXo.qQn5NyJgBCn6eRVvi3BXKoB0t5e0KMUvJDm.km7XN3pG','peserta',NULL,'2026-11-03 23:54:33','2026-11-03 23:54:33'),(4,'Ahmad Hairani','ahmad-hairani@mail.com',NULL,'$2y$12$yFAf7QED1BlDL1JEjtEjguJvVQlAbHcJ9JdJdGsUDdIR8mvMTnTA2','peserta',NULL,'2026-11-03 23:54:34','2026-11-03 23:54:34'),(5,'Randi Afrijal Maulana','randi-afrijal-maulana@mail.com',NULL,'$2y$12$4jkg7DwKb5qPrTV612t7D.i2hIYsSwwa3z8xolIw6h9CcABphdMS.','peserta',NULL,'2026-11-03 23:54:34','2026-11-03 23:54:34'),(6,'Eni Wahyuni','eni-wahyuni@mail.com',NULL,'$2y$12$7wf3..pjQMZ4Ee1vnsGr5OIvqHeCtyAsNQAGt1jxWpPhVjBXRZvPC','peserta',NULL,'2026-11-03 23:54:34','2026-11-03 23:54:34'),(7,'Nadiatul Ikrimah','nadiatul-ikrimah@mail.com',NULL,'$2y$12$jiyB0DamQ9HA3iI0YGm4N.sMZK.HfOsrDZRlqTg2Z4tzjY2/nMFA6','peserta',NULL,'2026-11-03 23:54:35','2026-11-03 23:54:35');
-/*!40000 ALTER TABLE `users` ENABLE KEYS */;
-UNLOCK TABLES;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+INSERT INTO `users` (`id`,`name`,`email`,`email_verified_at`,`password`,`role`,`remember_token`,`created_at`,`updated_at`) VALUES (1,'Ayanti','ayanti@disnaker.go.id',NULL,'$2y$12$Uj2BEl2gSbC07Ct7EzBKqeon8/32lSsVCssDOHphzmkPg8yj2B93C','admin',NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `users` (`id`,`name`,`email`,`email_verified_at`,`password`,`role`,`remember_token`,`created_at`,`updated_at`) VALUES (2,'Petugas Penempatan Kerja','petugas@disnaker.go.id',NULL,'$2y$12$UNFQAj9IeNB8gwCAjB954.Gbyh5PUlEh.F8AVVZTjfcOSy4k37VmO','petugas',NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `users` (`id`,`name`,`email`,`email_verified_at`,`password`,`role`,`remember_token`,`created_at`,`updated_at`) VALUES (3,'Petugas Pendaftaran','petugas2@disnaker.go.id',NULL,'$2y$12$ZQ4IMGBredFZ/QUVpXQC6ehlGrw2wWjowVOu2yXlWbU/q0mxuJDmO','petugas',NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihs` (`id`,`nama`,`bidang_keahlian`,`no_hp`,`asal`,`nama_lembaga`,`created_at`,`updated_at`) VALUES (1,'Slamet Riyadi','Mengemudi Dam Truck','082151200001','Instruktur Dinas',NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihs` (`id`,`nama`,`bidang_keahlian`,`no_hp`,`asal`,`nama_lembaga`,`created_at`,`updated_at`) VALUES (2,'Ahmad Maulana, S.T','Operator Excavator','082151200002','Lembaga atau Perusahaan','PT Tambang Banua Sejahtera','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihs` (`id`,`nama`,`bidang_keahlian`,`no_hp`,`asal`,`nama_lembaga`,`created_at`,`updated_at`) VALUES (3,'Lia Anggraini, S.Pd','Kriya Sasirangan dan Menjahit','082151200003','Instruktur Dinas',NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihs` (`id`,`nama`,`bidang_keahlian`,`no_hp`,`asal`,`nama_lembaga`,`created_at`,`updated_at`) VALUES (4,'Rina Wati, A.Md','Tata Rias dan Kecantikan','082151200004','Tenaga Ahli',NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihs` (`id`,`nama`,`bidang_keahlian`,`no_hp`,`asal`,`nama_lembaga`,`created_at`,`updated_at`) VALUES (5,'Dewi Anggraini','Merangkai Buket dan Hampers','082151200005','Tenaga Ahli',NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihans` (`id`,`kode_pelatihan`,`nama_pelatihan`,`kejuruan`,`bidang`,`pelatih_id`,`jam_pelatihan`,`kuota`,`jumlah_pertemuan`,`minimal_hadir`,`rekap_pelatih`,`rekap_diunggah_pada`,`rekap_diunggah_oleh`,`tanggal_mulai`,`tanggal_selesai`,`lokasi`,`deskripsi`,`status`,`created_at`,`updated_at`) VALUES (1,'DBT-01','Mengemudi Dam Truck Tronton Ban 10 (Angkatan I)','dam_truck','Operator Alat Berat',1,240,16,30,25,'kehadiran/1/lembar-pelatih.png','2026-12-23 07:34:13',2,'2026-04-06 00:00:00','2026-05-05 00:00:00','Balai Desa Pamatang, Kec. Binuang','Teori dan praktik mengemudi dam truck tronton ban 10: pemeriksaan unit, manuver muatan, keselamatan kerja, dan etika berlalu lintas di jalan umum.','Selesai','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihans` (`id`,`kode_pelatihan`,`nama_pelatihan`,`kejuruan`,`bidang`,`pelatih_id`,`jam_pelatihan`,`kuota`,`jumlah_pertemuan`,`minimal_hadir`,`rekap_pelatih`,`rekap_diunggah_pada`,`rekap_diunggah_oleh`,`tanggal_mulai`,`tanggal_selesai`,`lokasi`,`deskripsi`,`status`,`created_at`,`updated_at`) VALUES (2,'DBT-02','Mengemudi Dam Truck Tronton Ban 10 (Angkatan II)','dam_truck','Operator Alat Berat',1,240,16,30,25,NULL,NULL,NULL,'2026-12-01 00:00:00','2026-12-30 00:00:00','Balai Desa Bangkal, Kec. Bakarangan','Angkatan lanjutan dengan bobot praktik lebih besar, termasuk penguasaan medan kerja tambang dan proyek infrastruktur.','Pelaksanaan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihans` (`id`,`kode_pelatihan`,`nama_pelatihan`,`kejuruan`,`bidang`,`pelatih_id`,`jam_pelatihan`,`kuota`,`jumlah_pertemuan`,`minimal_hadir`,`rekap_pelatih`,`rekap_diunggah_pada`,`rekap_diunggah_oleh`,`tanggal_mulai`,`tanggal_selesai`,`lokasi`,`deskripsi`,`status`,`created_at`,`updated_at`) VALUES (3,'EXC-01','Pengoperasian Excavator Dasar','excavator','Operator Alat Berat',2,200,16,30,25,'kehadiran/3/lembar-pelatih.png','2026-12-23 07:34:13',2,'2026-05-11 00:00:00','2026-06-09 00:00:00','Balai Desa Lok Tamang, Kec. Lokpaikat','Pengenalan komponen excavator, teknik menggali, meratakan, memuat material, perawatan harian, dan standar K3 operator alat berat.','Selesai','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihans` (`id`,`kode_pelatihan`,`nama_pelatihan`,`kejuruan`,`bidang`,`pelatih_id`,`jam_pelatihan`,`kuota`,`jumlah_pertemuan`,`minimal_hadir`,`rekap_pelatih`,`rekap_diunggah_pada`,`rekap_diunggah_oleh`,`tanggal_mulai`,`tanggal_selesai`,`lokasi`,`deskripsi`,`status`,`created_at`,`updated_at`) VALUES (4,'SAS-01','Kriya Sasirangan Khas Kalimantan Selatan','sasirangan','Kriya Tekstil & Menjahit',3,160,16,7,5,'kehadiran/4/lembar-pelatih.png','2026-12-23 07:34:13',2,'2026-03-02 00:00:00','2026-03-08 00:00:00','Balai Desa Sambi, Kec. Tapin Tengah','Teknik jelujur (kunci) khas sasirangan, pewarnaan, motif tradisional Kalsel, sampai menjadi kain lembaran dan produk jadi seperti baju dan tas.','Selesai','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihans` (`id`,`kode_pelatihan`,`nama_pelatihan`,`kejuruan`,`bidang`,`pelatih_id`,`jam_pelatihan`,`kuota`,`jumlah_pertemuan`,`minimal_hadir`,`rekap_pelatih`,`rekap_diunggah_pada`,`rekap_diunggah_oleh`,`tanggal_mulai`,`tanggal_selesai`,`lokasi`,`deskripsi`,`status`,`created_at`,`updated_at`) VALUES (5,'KTC-01','Tata Rias Wajah & Perawatan Kecantikan','kecantikan','Tata Rias & Salon',4,150,16,7,5,NULL,NULL,NULL,'2026-12-21 00:00:00','2026-12-27 00:00:00','Balai Desa Waru, Kec. Salam Babaris','Perawatan wajah dan kulit, tata rias sehari-hari hingga acara resmi, hairdo dasar, serta pelayanan pelanggan di salon.','Pelaksanaan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihans` (`id`,`kode_pelatihan`,`nama_pelatihan`,`kejuruan`,`bidang`,`pelatih_id`,`jam_pelatihan`,`kuota`,`jumlah_pertemuan`,`minimal_hadir`,`rekap_pelatih`,`rekap_diunggah_pada`,`rekap_diunggah_oleh`,`tanggal_mulai`,`tanggal_selesai`,`lokasi`,`deskripsi`,`status`,`created_at`,`updated_at`) VALUES (6,'BKT-01','Perakitan Buket Bunga & Hampers','buket','Kriya Bunga & Hiasan',5,120,16,7,5,NULL,NULL,NULL,'2026-12-21 00:00:00','2026-12-27 00:00:00','Balai Desa Baringin, Kec. Piani','Merangkai bunga segar dan artificial, memilih bahan pembungkus, mengemas buket serta hampers siap jual untuk acara dan oleh-oleh khas Tapin.','Pelaksanaan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pelatihans` (`id`,`kode_pelatihan`,`nama_pelatihan`,`kejuruan`,`bidang`,`pelatih_id`,`jam_pelatihan`,`kuota`,`jumlah_pertemuan`,`minimal_hadir`,`rekap_pelatih`,`rekap_diunggah_pada`,`rekap_diunggah_oleh`,`tanggal_mulai`,`tanggal_selesai`,`lokasi`,`deskripsi`,`status`,`created_at`,`updated_at`) VALUES (7,'SAS-02','Kriya Sasirangan Khas Kalimantan Selatan (Angkatan II)','sasirangan','Kriya Tekstil & Menjahit',3,160,16,7,5,NULL,NULL,NULL,'2027-01-11 00:00:00','2027-01-17 00:00:00','Balai Desa Kedawitan, Kec. Candi Laras Selatan','Angkatan kedua dengan tambahan materi pewarnaan alami dan pemasaran produk sasirangan secara daring.','Rencana','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pesertas` (`id`,`nik`,`nama_lengkap`,`tempat_lahir`,`tanggal_lahir`,`jenis_kelamin`,`pendidikan_terakhir`,`program_studi`,`no_hp`,`alamat`,`kelurahan`,`kecamatan`,`kota`,`provinsi`,`created_at`,`updated_at`) VALUES (1,'6305021403980001','Ety Sri Rahayu','Rantau','1998-03-14 00:00:00','P','SMK','Tata Busana','082151100001','Jl. Padat Karya No. 12','Shabah','Bungur','Tapin','Kalimantan Selatan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pesertas` (`id`,`nik`,`nama_lengkap`,`tempat_lahir`,`tanggal_lahir`,`jenis_kelamin`,`pendidikan_terakhir`,`program_studi`,`no_hp`,`alamat`,`kelurahan`,`kecamatan`,`kota`,`provinsi`,`created_at`,`updated_at`) VALUES (2,'6305052201950002','Ahmad Hairani','Rantau','1995-01-22 00:00:00','L','SMA','IPA','082151100002','Jl. Trans Kalimantan Km 15 No. 8','Marampiau','Candi Laras Selatan','Tapin','Kalimantan Selatan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pesertas` (`id`,`nik`,`nama_lengkap`,`tempat_lahir`,`tanggal_lahir`,`jenis_kelamin`,`pendidikan_terakhir`,`program_studi`,`no_hp`,`alamat`,`kelurahan`,`kecamatan`,`kota`,`provinsi`,`created_at`,`updated_at`) VALUES (3,'6305021708000003','Randi Afrijal Maulana','Bungur','2000-08-17 00:00:00','L','SMK','Teknik Kendaraan Ringan','082151100003','Jl. Raya Bungur No. 21','Linuh','Bungur','Tapin','Kalimantan Selatan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pesertas` (`id`,`nik`,`nama_lengkap`,`tempat_lahir`,`tanggal_lahir`,`jenis_kelamin`,`pendidikan_terakhir`,`program_studi`,`no_hp`,`alamat`,`kelurahan`,`kecamatan`,`kota`,`provinsi`,`created_at`,`updated_at`) VALUES (4,'6305011106010004','Eni Wahyuni','Rantau','2001-06-11 00:00:00','P','SMK','Tata Kecantikan','082151100004','Jl. A. Yani Km 2 No. 30','Banua Hanyar','Tapin Utara','Tapin','Kalimantan Selatan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pesertas` (`id`,`nik`,`nama_lengkap`,`tempat_lahir`,`tanggal_lahir`,`jenis_kelamin`,`pendidikan_terakhir`,`program_studi`,`no_hp`,`alamat`,`kelurahan`,`kecamatan`,`kota`,`provinsi`,`created_at`,`updated_at`) VALUES (5,'6305012702030005','Nadiatul Ikrimah','Margasari','2003-02-27 00:00:00','P','SMK','Bisnis Daring dan Pemasaran','082151100005','Jl. Pasar Baru No. 4','Lumbu Raya','Tapin Utara','Tapin','Kalimantan Selatan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (1,'PK-202604-0001',2,1,'2026-03-16 00:00:00',2,'WhatsApp',NULL,'2026-03-23 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (2,'PK-202612-0002',2,2,'2026-11-10 00:00:00',2,'WhatsApp',NULL,'2026-11-17 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (3,'PK-202605-0003',3,3,'2026-04-20 00:00:00',2,'Telepon',NULL,'2026-04-27 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (4,'PK-202603-0004',1,4,'2026-02-09 00:00:00',2,'SMS',NULL,'2026-02-16 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (5,'PK-202701-0005',1,7,'2026-12-21 00:00:00',2,'WhatsApp',NULL,'2026-12-28 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (6,'PK-202612-0006',4,5,'2026-11-30 00:00:00',2,'WhatsApp',NULL,'2026-12-07 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (7,'PK-202612-0007',5,6,'2026-11-30 00:00:00',2,'Telepon',NULL,'2026-12-07 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (8,'PK-202612-0008',4,2,'2026-11-10 00:00:00',2,'SMS',NULL,'2026-11-17 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftarans` (`id`,`nomor_pendaftaran`,`peserta_id`,`pelatihan_id`,`tanggal_daftar`,`petugas_id`,`cara_dihubungi`,`kontak_dihubungi`,`dihubungi_pada`,`catatan`,`created_at`,`updated_at`) VALUES (9,'PK-202603-0009',3,4,'2026-02-09 00:00:00',2,'WhatsApp',NULL,'2026-02-16 00:00:00','Berkas sudah diperiksa petugas dan lengkap.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (1,1,'ktp','ahmad-hairani-ktp.png','pendaftaran/1/ktp-89uTmvLa.png',3539,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (2,1,'kk','ahmad-hairani-kk.png','pendaftaran/1/kk-as4ykt7G.png',3666,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (3,1,'ijazah','ahmad-hairani-ijazah.png','pendaftaran/1/ijazah-gkJdeXpc.png',3681,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (4,1,'ak1','ahmad-hairani-ak1.png','pendaftaran/1/ak1-iVeuxi9G.png',3740,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (5,1,'pas_foto','ahmad-hairani-pas-foto.png','pendaftaran/1/pas-foto-Xu0EgS4b.png',3596,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (6,1,'surat_sehat','ahmad-hairani-surat-sehat.png','pendaftaran/1/surat-sehat-dtOBKOjR.png',3570,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (7,1,'sim_b2','ahmad-hairani-sim-b2.png','pendaftaran/1/sim-b2-xeNt3RoE.png',3652,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (8,2,'ktp','ahmad-hairani-ktp.png','pendaftaran/2/ktp-1zVsLaPh.png',3539,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (9,2,'kk','ahmad-hairani-kk.png','pendaftaran/2/kk-BQPCtt6t.png',3666,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (10,2,'ijazah','ahmad-hairani-ijazah.png','pendaftaran/2/ijazah-NwED1AlZ.png',3681,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (11,2,'ak1','ahmad-hairani-ak1.png','pendaftaran/2/ak1-wulYjFep.png',3740,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (12,2,'pas_foto','ahmad-hairani-pas-foto.png','pendaftaran/2/pas-foto-CtP3GuVM.png',3596,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (13,2,'surat_sehat','ahmad-hairani-surat-sehat.png','pendaftaran/2/surat-sehat-FZqvaE5V.png',3570,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (14,2,'sim_b2','ahmad-hairani-sim-b2.png','pendaftaran/2/sim-b2-dzQiJL3w.png',3652,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (15,3,'ktp','randi-afrijal-maulana-ktp.png','pendaftaran/3/ktp-ijDGB77A.png',3655,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (16,3,'kk','randi-afrijal-maulana-kk.png','pendaftaran/3/kk-sA4Z8aKJ.png',3780,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (17,3,'ijazah','randi-afrijal-maulana-ijazah.png','pendaftaran/3/ijazah-S45XUXR1.png',3795,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (18,3,'ak1','randi-afrijal-maulana-ak1.png','pendaftaran/3/ak1-oPEdVyEc.png',3854,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (19,3,'pas_foto','randi-afrijal-maulana-pas-foto.png','pendaftaran/3/pas-foto-d9kXbSIY.png',3711,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (20,3,'surat_sehat','randi-afrijal-maulana-surat-sehat.png','pendaftaran/3/surat-sehat-AeEgNohL.png',3686,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (21,3,'skck','randi-afrijal-maulana-skck.png','pendaftaran/3/skck-R7JuD5Oc.png',3894,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (22,4,'ktp','ety-sri-rahayu-ktp.png','pendaftaran/4/ktp-Tjrh53nQ.png',3559,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (23,4,'kk','ety-sri-rahayu-kk.png','pendaftaran/4/kk-G5qb6uAO.png',3688,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (24,4,'ijazah','ety-sri-rahayu-ijazah.png','pendaftaran/4/ijazah-xXYEj0f8.png',3705,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (25,4,'ak1','ety-sri-rahayu-ak1.png','pendaftaran/4/ak1-hqahnq8m.png',3765,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (26,4,'pas_foto','ety-sri-rahayu-pas-foto.png','pendaftaran/4/pas-foto-pE68Kbyf.png',3618,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (27,4,'izin_ortu','ety-sri-rahayu-izin-ortu.png','pendaftaran/4/izin-ortu-awuY27Yx.png',3715,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (28,5,'ktp','ety-sri-rahayu-ktp.png','pendaftaran/5/ktp-cZlWJmRy.png',3559,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (29,5,'kk','ety-sri-rahayu-kk.png','pendaftaran/5/kk-FE7HMsfQ.png',3688,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (30,5,'ijazah','ety-sri-rahayu-ijazah.png','pendaftaran/5/ijazah-1PTQrhf7.png',3705,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (31,5,'ak1','ety-sri-rahayu-ak1.png','pendaftaran/5/ak1-i1SFiKgf.png',3765,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (32,5,'pas_foto','ety-sri-rahayu-pas-foto.png','pendaftaran/5/pas-foto-NsPgmjoK.png',3618,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (33,5,'izin_ortu','ety-sri-rahayu-izin-ortu.png','pendaftaran/5/izin-ortu-P0Ko5ADW.png',3715,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (34,6,'ktp','eni-wahyuni-ktp.png','pendaftaran/6/ktp-TIR7U9uj.png',3506,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (35,6,'kk','eni-wahyuni-kk.png','pendaftaran/6/kk-p69oSWj7.png',3634,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (36,6,'ijazah','eni-wahyuni-ijazah.png','pendaftaran/6/ijazah-r6ZypIdU.png',3649,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (37,6,'ak1','eni-wahyuni-ak1.png','pendaftaran/6/ak1-Zh54g9If.png',3710,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (38,6,'pas_foto','eni-wahyuni-pas-foto.png','pendaftaran/6/pas-foto-rwAxsm9T.png',3564,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (39,6,'surat_sehat','eni-wahyuni-surat-sehat.png','pendaftaran/6/surat-sehat-SGj3eb69.png',3539,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (40,6,'izin_ortu','eni-wahyuni-izin-ortu.png','pendaftaran/6/izin-ortu-xihxX9pW.png',3661,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (41,7,'ktp','nadiatul-ikrimah-ktp.png','pendaftaran/7/ktp-KU8vZGVJ.png',3590,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (42,7,'kk','nadiatul-ikrimah-kk.png','pendaftaran/7/kk-iTvkvp6T.png',3716,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (43,7,'ijazah','nadiatul-ikrimah-ijazah.png','pendaftaran/7/ijazah-7R9bKzuc.png',3733,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (44,7,'ak1','nadiatul-ikrimah-ak1.png','pendaftaran/7/ak1-nzPTjQu0.png',3793,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (45,7,'pas_foto','nadiatul-ikrimah-pas-foto.png','pendaftaran/7/pas-foto-231Dsgk9.png',3648,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (46,7,'izin_ortu','nadiatul-ikrimah-izin-ortu.png','pendaftaran/7/izin-ortu-cxM1AVtX.png',3744,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (47,7,'portofolio','nadiatul-ikrimah-portofolio.png','pendaftaran/7/portofolio-2shFV0ja.png',3657,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (48,8,'ktp','eni-wahyuni-ktp.png','pendaftaran/8/ktp-vhXqIQqV.png',3506,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (49,8,'kk','eni-wahyuni-kk.png','pendaftaran/8/kk-LWNdbIH6.png',3634,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (50,8,'ijazah','eni-wahyuni-ijazah.png','pendaftaran/8/ijazah-OxKKi8dM.png',3649,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (51,8,'ak1','eni-wahyuni-ak1.png','pendaftaran/8/ak1-CzMtgJ0l.png',3710,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (52,8,'pas_foto','eni-wahyuni-pas-foto.png','pendaftaran/8/pas-foto-uYRRlhl2.png',3564,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (53,8,'surat_sehat','eni-wahyuni-surat-sehat.png','pendaftaran/8/surat-sehat-O2vWCcCt.png',3539,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (54,8,'sim_b2','eni-wahyuni-sim-b2.png','pendaftaran/8/sim-b2-uBIFjVg2.png',3617,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (55,9,'ktp','randi-afrijal-maulana-ktp.png','pendaftaran/9/ktp-eHn7wFKp.png',3655,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (56,9,'kk','randi-afrijal-maulana-kk.png','pendaftaran/9/kk-9BaTHNEB.png',3780,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (57,9,'ijazah','randi-afrijal-maulana-ijazah.png','pendaftaran/9/ijazah-NQGPI1nR.png',3795,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (58,9,'ak1','randi-afrijal-maulana-ak1.png','pendaftaran/9/ak1-pdmc7NdC.png',3854,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (59,9,'pas_foto','randi-afrijal-maulana-pas-foto.png','pendaftaran/9/pas-foto-TFA9qT7J.png',3711,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `pendaftaran_berkases` (`id`,`pendaftaran_id`,`jenis`,`nama_file`,`path`,`ukuran`,`created_at`,`updated_at`) VALUES (60,9,'izin_ortu','randi-afrijal-maulana-izin-ortu.png','pendaftaran/9/izin-ortu-TXCvChJb.png',3807,'2026-12-23 07:34:14','2026-12-23 07:34:14');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (1,'DBT-01-001',1,1,2,'A','2026-04-06 00:00:00','Selesai',NULL,'Kehadiran memenuhi batas minimal','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (2,'DBT-02-001',2,2,2,'A','2026-12-01 00:00:00','Aktif',NULL,NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (3,'EXC-01-001',3,3,3,'A','2026-05-11 00:00:00','Selesai',NULL,'Kehadiran memenuhi batas minimal','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (4,'SAS-01-001',4,4,1,'A','2026-03-02 00:00:00','Selesai',NULL,'Kehadiran memenuhi batas minimal','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (5,'SAS-02-001',5,7,1,'A','2027-01-11 00:00:00','Aktif',NULL,NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (6,'KTC-01-001',6,5,4,'A','2026-12-21 00:00:00','Aktif',NULL,NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (7,'BKT-01-001',7,6,5,'A','2026-12-21 00:00:00','Aktif',NULL,NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (8,'DBT-02-002',8,2,4,'A','2026-12-01 00:00:00','Aktif',NULL,NULL,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `peserta_pelatihans` (`id`,`nomor_induk`,`pendaftaran_id`,`pelatihan_id`,`peserta_id`,`rombel`,`tanggal_masuk`,`status`,`praktik_akhir`,`catatan`,`created_at`,`updated_at`) VALUES (9,'SAS-01-002',9,4,3,'A','2026-03-02 00:00:00','Tidak Lulus',NULL,'Kehadiran kurang dari batas minimal','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `alumnis` (`id`,`peserta_pelatihan_id`,`peserta_id`,`pelatihan_id`,`nomor_sertifikat`,`nomor_ijazah`,`tanggal_lulus`,`tahun_lulus`,`status_alumni`,`no_hp_aktif`,`email_aktif`,`alamat_domisili`,`created_at`,`updated_at`) VALUES (1,1,2,1,'SR-DBT-01-2026-0001','SK-DBT-01-00001','2026-05-05 00:00:00',2026,'Terpenempatan','082151100002',NULL,'Jl. Trans Kalimantan Km 15 No. 8, Kel. Marampiau, Kec. Candi Laras Selatan, Tapin, Kalimantan Selatan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `alumnis` (`id`,`peserta_pelatihan_id`,`peserta_id`,`pelatihan_id`,`nomor_sertifikat`,`nomor_ijazah`,`tanggal_lulus`,`tahun_lulus`,`status_alumni`,`no_hp_aktif`,`email_aktif`,`alamat_domisili`,`created_at`,`updated_at`) VALUES (2,3,3,3,'SR-EXC-01-2026-0002','SK-EXC-01-00002','2026-06-09 00:00:00',2026,'Proses Penempatan','082151100003',NULL,'Jl. Raya Bungur No. 21, Kel. Linuh, Kec. Bungur, Tapin, Kalimantan Selatan','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `penempatans` (`id`,`nomor_penempatan`,`alumni_id`,`peserta_id`,`nama_perusahaan`,`alamat_perusahaan`,`kontak_perusahaan`,`lowongan`,`jabatan`,`lokasi_kerja`,`tanggal_penempatan`,`tanggal_akhir_kontrak`,`skema`,`status`,`sumber_informasi`,`penanggung_jawab`,`catatan`,`created_at`,`updated_at`) VALUES (1,'TP-2026-0001',1,2,'CV Karya Alta Konstruksi','Kabupaten Tapin, Kalimantan Selatan','Bagian SDM / Pimpinan, 0517-3300001','Menerima alumni pelatihan sesuai bidang: Pengemudi Dump Truck','Pengemudi Dump Truck','Rantau, Kalimantan Selatan','2026-05-19 00:00:00','2027-05-05 00:00:00','Tetap','Bekerja','Rujukan Dinas','Petugas Penempatan Kerja','Ditempatkan melalui MoU antara Disnaker Kabupaten Tapin dan dunia usaha.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `penempatans` (`id`,`nomor_penempatan`,`alumni_id`,`peserta_id`,`nama_perusahaan`,`alamat_perusahaan`,`kontak_perusahaan`,`lowongan`,`jabatan`,`lokasi_kerja`,`tanggal_penempatan`,`tanggal_akhir_kontrak`,`skema`,`status`,`sumber_informasi`,`penanggung_jawab`,`catatan`,`created_at`,`updated_at`) VALUES (2,'TP-2026-0002',2,3,'PT Tambang Banua Sejahtera','Kabupaten Tapin, Kalimantan Selatan','Bagian SDM / Pimpinan, 0517-3300002','Menerima alumni pelatihan sesuai bidang: Operator Excavator','Operator Excavator','Rantau, Kalimantan Selatan','2026-06-23 00:00:00','2027-06-09 00:00:00','Kontrak','Diproses','Konfirmasi Perusahaan','Petugas Penempatan Kerja','Menunggu pencocokan berkas dengan perusahaan pasangan.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `rapats` (`id`,`tanggal`,`tempat`,`agenda`,`perusahaan_hadir`,`hasil`,`created_at`,`updated_at`) VALUES (1,'2026-02-12 00:00:00','Aula Dinas Tenaga Kerja dan Transmigrasi Kabupaten Tapin','Penempatan alumni semester 1: lowongan dan kebutuhan tenaga kerja','CV Karya Alta Konstruksi, PT Tambang Banua Sejahtera','Perusahaan mitra menyampaikan lowongan, alumni diprioritaskan sesuai kejuruan.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `rapats` (`id`,`tanggal`,`tempat`,`agenda`,`perusahaan_hadir`,`hasil`,`created_at`,`updated_at`) VALUES (2,'2026-08-20 00:00:00','Aula Dinas Tenaga Kerja dan Transmigrasi Kabupaten Tapin','Evaluasi penempatan dan lowongan semester 2','CV Karya Alta Konstruksi, PT Tambang Banua Sejahtera','Disepakati perusahaan melapor tiap ada alumni yang mulai bekerja.','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `rapat_alumni` (`id`,`rapat_id`,`alumni_id`) VALUES (1,1,1);
+INSERT INTO `rapat_alumni` (`id`,`rapat_id`,`alumni_id`) VALUES (2,1,2);
+INSERT INTO `rapat_alumni` (`id`,`rapat_id`,`alumni_id`) VALUES (3,2,1);
+INSERT INTO `rapat_alumni` (`id`,`rapat_id`,`alumni_id`) VALUES (4,2,2);
+INSERT INTO `tindak_lanjuts` (`id`,`alumni_id`,`tanggal`,`cara`,`status_kerja`,`catatan`,`petugas_id`,`created_at`,`updated_at`) VALUES (1,1,'2026-03-10 00:00:00','WhatsApp','Terpenempatan','Dihubungi petugas untuk menanyakan kabar dan status kerja.',2,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `tindak_lanjuts` (`id`,`alumni_id`,`tanggal`,`cara`,`status_kerja`,`catatan`,`petugas_id`,`created_at`,`updated_at`) VALUES (2,1,'2026-09-15 00:00:00','Email','Terpenempatan','Masih bekerja di perusahaan penempatan.',2,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `tindak_lanjuts` (`id`,`alumni_id`,`tanggal`,`cara`,`status_kerja`,`catatan`,`petugas_id`,`created_at`,`updated_at`) VALUES (3,2,'2026-03-10 00:00:00','WhatsApp','Proses Penempatan','Dihubungi petugas untuk menanyakan kabar dan status kerja.',2,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (1,1,1,'2026-04-06 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (2,1,2,'2026-04-07 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (3,1,3,'2026-04-08 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (4,1,4,'2026-04-09 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (5,1,5,'2026-04-10 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (6,1,6,'2026-04-11 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (7,1,7,'2026-04-12 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (8,1,8,'2026-04-13 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (9,1,9,'2026-04-14 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (10,1,10,'2026-04-15 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (11,1,11,'2026-04-16 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (12,1,12,'2026-04-17 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (13,1,13,'2026-04-18 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (14,1,14,'2026-04-19 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (15,1,15,'2026-04-20 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (16,1,16,'2026-04-21 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (17,1,17,'2026-04-22 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (18,1,18,'2026-04-23 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (19,1,19,'2026-04-24 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (20,1,20,'2026-04-25 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (21,1,21,'2026-04-26 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (22,1,22,'2026-04-27 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (23,1,23,'2026-04-28 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (24,1,24,'2026-04-29 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (25,1,25,'2026-04-30 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (26,1,26,'2026-05-01 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (27,1,27,'2026-05-02 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (28,1,28,'2026-05-03 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (29,1,29,'2026-05-04 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (30,1,30,'2026-05-05 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (31,2,1,'2026-12-01 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (32,2,2,'2026-12-02 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (33,2,3,'2026-12-03 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (34,2,4,'2026-12-04 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (35,2,5,'2026-12-05 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (36,2,6,'2026-12-06 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (37,2,7,'2026-12-07 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (38,2,8,'2026-12-08 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (39,2,9,'2026-12-09 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (40,2,10,'2026-12-10 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (41,2,11,'2026-12-11 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (42,2,12,'2026-12-12 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (43,2,13,'2026-12-13 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (44,2,14,'2026-12-14 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (45,2,15,'2026-12-15 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (46,2,16,'2026-12-16 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (47,2,17,'2026-12-17 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (48,2,18,'2026-12-18 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (49,2,19,'2026-12-19 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (50,2,20,'2026-12-20 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (51,2,21,'2026-12-21 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (52,2,22,'2026-12-22 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (53,2,23,'2026-12-23 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (54,2,24,'2026-12-24 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (55,2,25,'2026-12-25 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (56,2,26,'2026-12-26 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (57,2,27,'2026-12-27 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (58,2,28,'2026-12-28 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (59,2,29,'2026-12-29 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (60,2,30,'2026-12-30 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (61,3,1,'2026-05-11 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (62,3,2,'2026-05-12 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (63,3,3,'2026-05-13 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (64,3,4,'2026-05-14 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (65,3,5,'2026-05-15 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (66,3,6,'2026-05-16 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (67,3,7,'2026-05-17 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (68,3,8,'2026-05-18 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (69,3,9,'2026-05-19 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (70,3,10,'2026-05-20 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (71,3,11,'2026-05-21 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (72,3,12,'2026-05-22 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (73,3,13,'2026-05-23 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (74,3,14,'2026-05-24 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (75,3,15,'2026-05-25 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (76,3,16,'2026-05-26 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (77,3,17,'2026-05-27 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (78,3,18,'2026-05-28 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (79,3,19,'2026-05-29 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (80,3,20,'2026-05-30 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (81,3,21,'2026-05-31 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (82,3,22,'2026-06-01 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (83,3,23,'2026-06-02 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (84,3,24,'2026-06-03 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (85,3,25,'2026-06-04 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (86,3,26,'2026-06-05 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (87,3,27,'2026-06-06 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (88,3,28,'2026-06-07 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (89,3,29,'2026-06-08 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (90,3,30,'2026-06-09 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (91,4,1,'2026-03-02 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (92,4,2,'2026-03-03 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (93,4,3,'2026-03-04 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (94,4,4,'2026-03-05 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (95,4,5,'2026-03-06 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (96,4,6,'2026-03-07 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (97,4,7,'2026-03-08 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (98,5,1,'2026-12-21 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (99,5,2,'2026-12-22 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (100,5,3,'2026-12-23 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (101,5,4,'2026-12-24 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (102,5,5,'2026-12-25 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (103,5,6,'2026-12-26 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (104,5,7,'2026-12-27 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (105,6,1,'2026-12-21 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (106,6,2,'2026-12-22 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (107,6,3,'2026-12-23 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (108,6,4,'2026-12-24 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (109,6,5,'2026-12-25 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (110,6,6,'2026-12-26 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (111,6,7,'2026-12-27 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (112,7,1,'2027-01-11 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (113,7,2,'2027-01-12 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (114,7,3,'2027-01-13 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (115,7,4,'2027-01-14 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (116,7,5,'2027-01-15 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (117,7,6,'2027-01-16 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `pertemuans` (`id`,`pelatihan_id`,`nomor`,`tanggal`,`created_at`,`updated_at`) VALUES (118,7,7,'2027-01-17 00:00:00','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (1,1,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (2,2,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (3,3,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (4,4,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (5,5,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (6,6,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (7,7,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (8,8,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (9,9,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (10,10,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (11,11,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (12,12,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (13,13,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (14,14,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (15,15,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (16,16,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (17,17,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (18,18,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (19,19,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (20,20,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (21,21,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (22,22,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (23,23,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (24,24,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (25,25,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (26,26,1,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (27,27,1,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (28,28,1,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (29,29,1,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (30,30,1,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (31,61,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (32,62,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (33,63,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (34,64,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (35,65,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (36,66,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (37,67,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (38,68,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (39,69,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (40,70,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (41,71,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (42,72,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (43,73,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (44,74,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (45,75,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (46,76,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (47,77,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (48,78,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (49,79,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (50,80,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (51,81,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (52,82,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (53,83,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (54,84,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (55,85,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (56,86,3,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (57,87,3,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (58,88,3,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (59,89,3,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (60,90,3,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (61,91,4,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (62,92,4,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (63,93,4,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (64,94,4,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (65,95,4,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (66,96,4,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (67,97,4,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (68,91,9,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (69,92,9,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (70,93,9,'Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (71,94,9,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (72,95,9,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (73,96,9,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `kehadirans` (`id`,`pertemuan_id`,`peserta_pelatihan_id`,`status`,`created_at`,`updated_at`) VALUES (74,97,9,'Tidak Hadir','2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `penjajakans` (`id`,`nama_perusahaan`,`bidang_usaha`,`alamat`,`nama_kontak`,`no_hp`,`tanggal_penjajakan`,`cara_tahu`,`lowongan`,`catatan`,`petugas_id`,`created_at`,`updated_at`) VALUES (1,'PT Barito Mandiri Logistik','Angkutan dan logistik','Kabupaten Tapin, Kalimantan Selatan','Bagian SDM / Pimpinan','081250000001','2026-12-13 00:00:00','Survei Lapangan','Pengemudi dam truck 3 orang',NULL,2,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `penjajakans` (`id`,`nama_perusahaan`,`bidang_usaha`,`alamat`,`nama_kontak`,`no_hp`,`tanggal_penjajakan`,`cara_tahu`,`lowongan`,`catatan`,`petugas_id`,`created_at`,`updated_at`) VALUES (2,'Toko Bunga Rantau Indah','Florist dan hampers','Kabupaten Tapin, Kalimantan Selatan','Bagian SDM / Pimpinan','081250000002','2026-12-06 00:00:00','Rujukan Alumni','Pembuat buket 2 orang',NULL,2,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `penjajakans` (`id`,`nama_perusahaan`,`bidang_usaha`,`alamat`,`nama_kontak`,`no_hp`,`tanggal_penjajakan`,`cara_tahu`,`lowongan`,`catatan`,`petugas_id`,`created_at`,`updated_at`) VALUES (3,'CV Sinar Kalimantan','Konstruksi jalan','Kabupaten Tapin, Kalimantan Selatan','Bagian SDM / Pimpinan','081250000003','2026-11-29 00:00:00','Surat atau Undangan','Operator excavator 2 orang',NULL,2,'2026-12-23 07:34:13','2026-12-23 07:34:13');
+INSERT INTO `penjajakan_rapat` (`id`,`rapat_id`,`penjajakan_id`) VALUES (1,1,1);
+INSERT INTO `penjajakan_rapat` (`id`,`rapat_id`,`penjajakan_id`) VALUES (2,1,2);
+INSERT INTO `penjajakan_rapat` (`id`,`rapat_id`,`penjajakan_id`) VALUES (3,1,3);
+INSERT INTO `penjajakan_rapat` (`id`,`rapat_id`,`penjajakan_id`) VALUES (4,2,1);
+INSERT INTO `penjajakan_rapat` (`id`,`rapat_id`,`penjajakan_id`) VALUES (5,2,2);
+INSERT INTO `penjajakan_rapat` (`id`,`rapat_id`,`penjajakan_id`) VALUES (6,2,3);
 
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
-
--- Dump completed on 2026-11-04 15:55:11
+SET FOREIGN_KEY_CHECKS=1;

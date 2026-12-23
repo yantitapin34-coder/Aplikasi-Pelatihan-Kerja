@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('nomor_sertifikat')->unique();
             $table->string('nomor_ijazah')->nullable()->unique();
             $table->date('tanggal_lulus');
-            $table->enum('predikat', ['Sangat Baik', 'Baik', 'Cukup'])->default('Cukup');
             $table->unsignedSmallInteger('tahun_lulus');
             $table->enum('status_alumni', ['Belum Bekerja', 'Proses Penempatan', 'Terpenempatan', 'Bekerja Mandiri'])->default('Belum Bekerja');
             $table->string('no_hp_aktif', 20)->nullable();

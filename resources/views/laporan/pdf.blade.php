@@ -8,52 +8,43 @@
 
         body {
             font-family: Helvetica, Arial, sans-serif;
-            font-size: 8.5pt;
-            color: #111827;
+            font-size: 9pt;
+            color: #000;
             margin: 0;
         }
 
-        /* Kop surat dinas mengikuti surat contoh: logo kiri, teks tengah, garis ganda */
-        .kop { border-bottom: 4px double #000; padding-bottom: 6px; margin-bottom: 12px; }
+        /* Kop surat dinas mengikuti surat contoh: logo kiri, teks rata kiri di samping logo, garis ganda tebal */
+        .kop { border-bottom: 5px double #000; padding-bottom: 8px; margin-bottom: 14px; }
         table.kop-tabel { width: 100%; border-collapse: collapse; margin: 0; }
         table.kop-tabel td { border: none; padding: 0; vertical-align: middle; }
-        table.kop-tabel td.logo { width: 95px; text-align: left; }
+        table.kop-tabel td.logo { width: 100px; text-align: left; }
         table.kop-tabel td.logo img { width: 80px; height: auto; }
-        table.kop-tabel td.teks { text-align: center; padding-right: 95px; color: #000; }
+        table.kop-tabel td.teks { text-align: center; padding-right: 100px; color: #000; }
         .kop .instansi { font-size: 12pt; margin: 0; }
-        .kop .dinas { font-size: 14pt; font-weight: bold; text-transform: uppercase; margin: 4px 0 2px; }
+        .kop .dinas { font-size: 14pt; font-weight: bold; text-transform: uppercase; margin: 10px 0 2px; }
         .kop .alamat { font-size: 11pt; line-height: 1.3; }
 
         /* Baris nomor & lampiran */
         table.nomor { width: 100%; margin-bottom: 10px; }
-        table.nomor td { border: none; padding: 0; font-size: 10pt; width: 50%; }
+        table.nomor td { border: none; padding: 0; font-size: 11pt; }
 
-        .judul { text-align: center; margin-bottom: 10px; }
+        .judul { text-align: center; margin: 4px 0 12px; }
         .judul h1 { font-size: 14pt; font-weight: bold; text-transform: uppercase; margin: 0 0 4px; text-decoration: underline; }
-        .judul .meta { font-size: 9.5pt; color: #000; }
+        .judul .meta { font-size: 10pt; color: #000; }
 
         table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        th, td { border: 1px solid #9ca3af; padding: 3.5px 5px; vertical-align: top; }
-        th { background: #dbeafe; font-size: 7.5pt; text-transform: uppercase; text-align: left; }
+        th, td { border: 1px solid #000; padding: 4px 5px; vertical-align: top; font-size: 9pt; }
+        th { background: #1e40af; color: #fff; border-color: #1e40af; font-weight: bold; text-align: center; vertical-align: middle; }
         td.c, th.c { text-align: center; }
         td.r { text-align: right; }
-        .mono { font-family: Courier, monospace; font-size: 7.5pt; }
-        .sub { color: #6b7280; font-size: 7.5pt; }
-        .kosong { text-align: center; color: #6b7280; padding: 10px; font-style: italic; }
-
-        /* Baris selang-seling + baris jumlah */
+        .mono { font-family: Courier, monospace; font-size: 8pt; }
+        .sub { font-size: 8pt; }
+        .kosong { text-align: center; padding: 10px; font-style: italic; }
         tr { page-break-inside: avoid; }
-        .genap td { background: #f6f9fd; }
-        tfoot .jumlah td {
-            background: #e8f1fd;
-            font-weight: bold;
-            font-size: 8pt;
-            border-top: 1.5px solid #1e40af;
-            text-align: center;
-        }
+        tfoot .jumlah td { background: #fff; font-weight: bold; text-align: left; }
 
-        .bagian { margin: 4px 0 6px; padding: 5px 8px; background: #1e40af; color: #fff; font-size: 9.5pt; font-weight: bold; }
-        .bagian .jumlah { font-weight: normal; font-size: 8.5pt; }
+        .bagian { margin: 6px 0 6px; font-size: 11pt; font-weight: bold; }
+        .bagian .jumlah { font-weight: normal; font-size: 10pt; }
         .baru { page-break-before: always; }
 
         /* Blok tanda tangan mengikuti surat contoh: satu blok di kanan */
@@ -62,6 +53,8 @@
         .ttd td.kiri { width: 50%; }
         .ttd .space { height: 78px; }
         .ttd .nama { font-weight: bold; }
+
+        /* Semua tabel memakai satu warna: biru dan putih */
 
         .catatan { margin-top: 8px; border-top: 1px solid #d1d5db; padding-top: 5px; font-size: 7.5pt; color: #6b7280; }
     </style>
@@ -108,13 +101,6 @@
     </table>
 </div>
 
-<table class="nomor">
-    <tr>
-        <td>Nomor &nbsp;&nbsp;: {{ $titik }}</td>
-        <td>Lampiran : {{ $titik }}</td>
-    </tr>
-</table>
-
 <div class="judul">
     <h1>{{ $dokumen['judul'] }}</h1>
     <div class="meta">
@@ -130,9 +116,6 @@
         @if($filter['q'] !== '')
             &middot; Pencarian "{{ $filter['q'] }}"
         @endif
-        <br>
-        Dicetak {{ now()->translatedFormat('d F Y') }} pukul {{ now()->format('H:i') }} WITA oleh {{ $penyusun }}
-        melalui SIAP KERJA
     </div>
 </div>
 
@@ -148,19 +131,14 @@
         <td class="kiri"></td>
         <td>
             Rantau, {{ now()->translatedFormat('d F Y') }}<br>
-            Kepala Dinas Tenaga Kerja,
+            Plh. Kepala Dinas,
             <div class="space"></div>
-            <span class="nama">H. SAPUANI, S.Sos., M.AP.</span><br>
-            NIP. 19680415 199002 1 003
+            <span class="nama">MUHAMMAD ARDANSYAH, S.Sos</span><br>
+            Pembina Tk I (IV/b)<br>
+            NIP. 19710107 199303 1 005
         </td>
     </tr>
 </table>
-
-<div class="catatan">
-    Laporan ini dihasilkan otomatis oleh SIAP KERJA dari data pendaftaran, hasil tes, peserta pelatihan,
-    alumni, dan penempatan kerja sesuai penyaring yang dipilih. Data yang tampil dapat disunting oleh petugas melalui
-    menu masing-masing; nomor halaman dan jumlah baris tercetak pada setiap berkas.
-</div>
 
 </body>
 </html>
