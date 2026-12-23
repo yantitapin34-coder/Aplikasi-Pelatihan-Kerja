@@ -53,9 +53,26 @@
                     @php
                         $jenisPelatihan = $p->pendaftarans->unique('pelatihan_id')
                             ->map(fn ($d) => $d->pelatihan?->nama_pelatihan)->filter()->values()->implode(' · ');
-                        $statusPeserta = $p->alumnis->first()?->status_alumni
-                            ?? $p->pendaftarans->sortByDesc('id')->first()?->status
-                            ?? 'Belum Mendaftar';
+                        // Status = tahap terakhir peserta di alur
+                        $alumni = $p->alumnis->first();
+                        $pp = $p->pesertaPelatihans->sortByDesc('id')->first();
+                        if ($alumni) {
+                            $statusPeserta = $alumni->penempatans->whereIn('status', ['Ditempatkan', 'Bekerja'])->isNotEmpty()
+                                ? 'Sudah Bekerja' : 'Alumni';
+                            $warnaStatus = $alumni->penempatans->whereIn('status', ['Ditempatkan', 'Bekerja'])->isNotEmpty()
+                                ? 'bg-green-100 text-green-800' : 'bg-purple-100 text-purple-800';
+                        } elseif ($pp) {
+                            [$statusPeserta, $warnaStatus] = match ($pp->status) {
+                                'Aktif' => ['Sedang Pelatihan', 'bg-blue-100 text-blue-800'],
+                                'Selesai' => ['Lulus', 'bg-green-100 text-green-800'],
+                                'Tidak Lulus' => ['Tidak Lulus', 'bg-red-100 text-red-800'],
+                                default => ['Keluar', 'bg-gray-100 text-gray-600'],
+                            };
+                        } elseif ($p->pendaftarans->isNotEmpty()) {
+                            [$statusPeserta, $warnaStatus] = ['Terdaftar', 'bg-yellow-100 text-yellow-800'];
+                        } else {
+                            [$statusPeserta, $warnaStatus] = ['Belum Mendaftar', 'bg-gray-100 text-gray-600'];
+                        }
                     @endphp
                     <tr class="table-row">
                         <td class="px-6 py-4 text-center text-sm text-gray-500">{{ $pesertas->firstItem() + $loop->index }}</td>
@@ -65,7 +82,7 @@
                         <td class="px-6 py-4 text-gray-600 text-sm">{{ $p->kecamatan ?: '-' }}</td>
                         <td class="px-6 py-4 text-gray-600 text-sm">{{ $jenisPelatihan ?: '-' }}</td>
                         <td class="px-6 py-4 text-center">
-                            <span class="badge-status {{ $p->alumnis->first()?->status_badge ?? 'bg-gray-100 text-gray-600' }}">{{ $statusPeserta }}</span>
+                            <span class="badge-status {{ $warnaStatus }}">{{ $statusPeserta }}</span>
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2 flex-wrap">

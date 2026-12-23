@@ -63,7 +63,7 @@ class ProfilController extends Controller
                     ->orWhere('nik', 'like', "%{$q}%"));
             })
             ->when($request->filled('jenis_kelamin'), fn ($q) => $q->where('jenis_kelamin', $request->jenis_kelamin))
-            ->with(['pendaftarans.pelatihan', 'alumnis'])
+            ->with(['pendaftarans.pelatihan', 'alumnis.penempatans', 'pesertaPelatihans'])
             ->orderBy('nama_lengkap')
             ->paginate(10)
             ->withQueryString();
